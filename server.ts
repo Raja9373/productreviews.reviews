@@ -46,9 +46,6 @@ async function startServer() {
     res.send(`User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /sitemap-main.xml
-Disallow: /sitemap_index.xml
-Disallow: /faq-manifest.json
 
 User-agent: Mediapartners-Google
 Allow: /
@@ -56,9 +53,6 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
-Disallow: /sitemap-main.xml
-Disallow: /sitemap_index.xml
-Disallow: /faq-manifest.json
 
 User-agent: Google-Extended
 Allow: /
@@ -70,38 +64,34 @@ Sitemap: https://productreviews.review/sitemap.xml
 `);
   });
 
-  // 3. Dynamic XML Sitemaps
+  // 3. Dynamic XML Sitemap (Single Canonical Sitemap)
   const serveDynamicSitemap = (req: express.Request, res: express.Response) => {
-    const isAlias = req.path === "/sitemap-main.xml" || req.path === "/sitemap_index.xml";
     try {
       const xml = generateSitemapXml("https://productreviews.review");
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
-      if (isAlias) {
-        res.setHeader("X-Robots-Tag", "noindex");
-      }
       res.setHeader("Cache-Control", "public, max-age=3600");
       res.status(200).send(xml);
     } catch (err: any) {
       console.warn("[sitemap generation error]:", err);
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
-      if (isAlias) {
-        res.setHeader("X-Robots-Tag", "noindex");
-      }
       res.status(200).send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://productreviews.review/</loc></url>\n</urlset>');
     }
   };
 
   app.get("/sitemap.xml", serveDynamicSitemap);
-  app.get("/sitemap-main.xml", serveDynamicSitemap);
-  app.get("/sitemap_index.xml", serveDynamicSitemap);
   app.get("/api/sitemap", serveDynamicSitemap);
 
-  // 4. Schema FAQ Manifest
-  app.get("/faq-manifest.json", (req, res) => {
-    res.setHeader("Content-Type", "application/json; charset=utf-8");
+  // 4. Permanently retire obsolete legacy feed URLs with 410 Gone so Search Console drops them
+  const serveGoneLegacyFeed = (req: express.Request, res: express.Response) => {
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
     res.setHeader("X-Robots-Tag", "noindex, nofollow");
-    res.send(exportFaqManifestJson("https://productreviews.review"));
-  });
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    res.status(410).send("410 Gone: Use https://productreviews.review/sitemap.xml");
+  };
+  app.get("/sitemap-main.xml", serveGoneLegacyFeed);
+  app.get("/sitemap_index.xml", serveGoneLegacyFeed);
+  app.get("/faq-manifest.json", serveGoneLegacyFeed);
+
   app.get("/api/seo/faq-manifest", (req, res) => {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("X-Robots-Tag", "noindex, nofollow");

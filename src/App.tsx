@@ -6,7 +6,8 @@ import { FlashProductAnalysis } from "./components/flash/FlashProductAnalysis";
 import { FlashComparisonView, COMPARISON_PAIRS, ComparisonPair } from "./components/flash/FlashComparisonView";
 import { FlashEmailModal } from "./components/flash/FlashEmailModal";
 import { FlashFooter } from "./components/flash/FlashFooter";
-import { PolicyModal, PolicyType } from "./components/common/PolicyModal";
+import { PolicyType } from "./components/common/PolicyModal";
+import { PolicyPage } from "./components/common/PolicyPage";
 import { CookieConsentBanner } from "./components/common/CookieConsentBanner";
 import { SEOStatusIndicator } from "./components/seo/SEOStatusIndicator";
 import { HreflangInjector } from "./components/seo/HreflangInjector";
@@ -44,21 +45,33 @@ export function App() {
         return;
       }
     } else if (path === "/privacy") {
+      setSelectedProduct(null);
+      setSelectedComparison(null);
       setActivePolicy("privacy");
       return;
     } else if (path === "/terms") {
+      setSelectedProduct(null);
+      setSelectedComparison(null);
       setActivePolicy("terms");
       return;
     } else if (path === "/affiliate-disclosure") {
+      setSelectedProduct(null);
+      setSelectedComparison(null);
       setActivePolicy("affiliate");
       return;
     } else if (path === "/about") {
+      setSelectedProduct(null);
+      setSelectedComparison(null);
       setActivePolicy("about");
       return;
     } else if (path === "/contact") {
+      setSelectedProduct(null);
+      setSelectedComparison(null);
       setActivePolicy("contact");
       return;
     } else if (path === "/editorial-policy") {
+      setSelectedProduct(null);
+      setSelectedComparison(null);
       setActivePolicy("editorial");
       return;
     }
@@ -177,9 +190,10 @@ export function App() {
   };
 
   const handleNavigateSection = (sectionId: string) => {
-    if (selectedProduct || selectedComparison) {
+    if (selectedProduct || selectedComparison || activePolicy) {
       setSelectedProduct(null);
       setSelectedComparison(null);
+      setActivePolicy(null);
       if (typeof window !== "undefined") {
         window.history.pushState({}, "", "/");
       }
@@ -194,6 +208,8 @@ export function App() {
   };
 
   const handleOpenPolicy = (type: PolicyType) => {
+    setSelectedProduct(null);
+    setSelectedComparison(null);
     setActivePolicy(type);
     if (typeof window !== "undefined") {
       const urlPath =
@@ -203,25 +219,29 @@ export function App() {
           ? "/editorial-policy"
           : `/${type}`;
       window.history.pushState({}, "", urlPath);
-    }
-  };
-
-  const handleClosePolicy = () => {
-    setActivePolicy(null);
-    if (typeof window !== "undefined") {
-      const fallbackUrl = selectedProduct
-        ? `/review/${selectedProduct.slug}`
-        : selectedComparison
-        ? `/compare/${selectedComparison.slug}`
-        : "/";
-      window.history.pushState({}, "", fallbackUrl);
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#09090b] text-zinc-100 font-sans selection:bg-[#FFE600] selection:text-black">
-      {/* Dynamic International Hreflang Tags for all 14 markets */}
-      <HreflangInjector currentMarket={currentMarket} />
+      {/* Dynamic Canonical Hreflang Tags */}
+      <HreflangInjector
+        currentMarket={currentMarket}
+        routePath={
+          selectedProduct
+            ? `/review/${selectedProduct.slug}`
+            : selectedComparison
+            ? `/compare/${selectedComparison.slug}`
+            : activePolicy
+            ? activePolicy === "affiliate"
+              ? "/affiliate-disclosure"
+              : activePolicy === "editorial"
+              ? "/editorial-policy"
+              : `/${activePolicy}`
+            : "/"
+        }
+      />
 
       {/* SEO Schema.org JSON-LD Injected into DOM */}
       {selectedProduct && (
@@ -266,6 +286,12 @@ export function App() {
             onSelectProduct={handleSelectProduct}
             onSelectComparison={handleSelectComparison}
           />
+        ) : activePolicy ? (
+          <PolicyPage
+            type={activePolicy}
+            onBack={handleBackToHome}
+            onSelectPolicy={handleOpenPolicy}
+          />
         ) : (
           <FlashHome
             products={allProducts}
@@ -281,12 +307,6 @@ export function App() {
       <FlashEmailModal
         isOpen={isEmailModalOpen}
         onClose={() => setIsEmailModalOpen(false)}
-      />
-
-      {/* Mandatory Google AdSense & Regulatory Compliance Modal */}
-      <PolicyModal
-        type={activePolicy}
-        onClose={handleClosePolicy}
       />
 
       {/* Non-intrusive Cookie Consent Banner (GDPR & Google AdSense EU Policy compliant) */}

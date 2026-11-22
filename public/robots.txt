@@ -1,9 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /sitemap-main.xml
-Disallow: /sitemap_index.xml
-Disallow: /faq-manifest.json
 
 User-agent: Mediapartners-Google
 Allow: /
@@ -11,9 +8,6 @@ Allow: /
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
-Disallow: /sitemap-main.xml
-Disallow: /sitemap_index.xml
-Disallow: /faq-manifest.json
 
 User-agent: Google-Extended
 Allow: /

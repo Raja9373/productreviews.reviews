@@ -469,23 +469,35 @@ const POLICY_PAGES: Record<string, { title: string; description: string; policy:
   },
   "/terms": {
     title: "Terms of Service | productreviews.review",
-    description: "Terms of Service governing access to hardware reviews, benchmark scores, interactive calculators, and affiliate disclosures on productreviews.review.",
+    description: "Terms of Service governing access to independent hardware benchmarks, comparison tables, interactive calculators, and Amazon affiliate disclosures on productreviews.review.",
     policy: {
       heading: "Terms of Service",
-      subtitle: "Governing use of https://productreviews.review",
+      subtitle: "Legal agreement governing use of https://productreviews.review",
       schemaType: "WebPage",
       sections: [
         {
-          title: "1. Agreement to Terms",
-          body: "By accessing or using productreviews.review, you agree to comply with these Terms of Service and applicable laws."
+          title: "1. Agreement & Acceptance of Terms",
+          body: "By accessing, browsing, or utilizing any hardware review, side-by-side comparison table, interactive decision calculator, or outbound retailer link on productreviews.review (operated by Publisher Alok Mohan Sharma), you agree to be legally bound by these Terms of Service and our Privacy Policy."
         },
         {
-          title: "2. Informational Purpose & Live Retailer Pricing",
-          body: "All hardware benchmarks, Flash Scores, interactive TCO calculators, and editorial verdicts are provided for informational purchasing guidance. Retail prices, stock availability, and seller warranties fluctuate on Amazon and must be verified at checkout."
+          title: "2. Editorial Benchmarks, Flash Scores & Informational Scope",
+          body: "All hardware verdicts, Flash Scores, 200-nit battery loop durations, FLIR thermal measurements, and specification summaries published on productreviews.review are produced for independent informational and consumer research purposes. Real-world device performance can vary depending on regional firmware builds, carrier bands, ambient temperatures, and batch revisions."
         },
         {
-          title: "3. Intellectual Property & Limitation of Liability",
-          body: "Original review text, score methodologies, and interactive tools are protected by copyright. productreviews.review is not liable for indirect damages arising from external retailer transactions."
+          title: "3. Live Amazon Pricing, Availability & Third-Party Retailers",
+          body: "Product prices, promotional coupons, and seller stock displayed on productreviews.review reflect verified snapshots at the time of editorial inspection. Prices and warranty terms across 14 Amazon marketplaces change continuously without notice, and buyers should verify checkout pricing directly on Amazon."
+        },
+        {
+          title: "4. Interactive Calculators & Decision Tools",
+          body: "Interactive tools hosted on productreviews.review—including the Fake Discount & Seller Authenticity Auditor and the 3-Year Battery Degradation & Total Cost of Ownership (TCO) Simulator—provide mathematical estimates as advisory decision aids and do not constitute warranty or resale guarantees."
+        },
+        {
+          title: "5. Intellectual Property & Permitted Use",
+          body: "Original review commentary, comparison matrices, benchmark summaries, and scoring methodologies are protected by copyright. Brief attributed quotations linking to the canonical source page are permitted; bulk scraping or commercial redistribution without written permission is prohibited."
+        },
+        {
+          title: "6. Limitation of Liability & Contact",
+          body: "productreviews.review is provided as-is without implied warranties. Neither the site nor its editors are liable for damages arising from external retailer transactions. Direct legal or DMCA inquiries to alokmohansharma.delhi@gmail.com."
         }
       ]
     }
@@ -600,13 +612,20 @@ function applyHeadMeta(baseHtml: string, title: string, description: string, can
     .replace(/<!-- Schema\.org JSON-LD structured data -->[\s\S]*?<script type="application\/ld\+json">[\s\S]*?<\/script>/i, "");
 }
 
+function replaceRootHtml(html: string, ssrRootDiv: string): string {
+  return html.replace(
+    /<div id="root"><!--SSR_ROOT_START-->[\s\S]*?<!--SSR_ROOT_END--><\/div>|<div id="root">\s*<\/div>/i,
+    ssrRootDiv
+  );
+}
+
 function appendHreflang(html: string, routePath: string): string {
-  const hreflangTags = Object.entries(MARKET_HREFLANG_MAP).map(([market, lang]) => {
-    const href = `https://productreviews.review${routePath}?market=${market}`;
-    return `<link rel="alternate" hreflang="${lang}" href="${href}" />`;
-  }).join("\n    ");
-  const xDefaultTag = `<link rel="alternate" hreflang="x-default" href="https://productreviews.review${routePath}" />`;
-  return html.replace(/<\/head>/i, `    ${hreflangTags}\n    ${xDefaultTag}\n</head>`);
+  const canonicalUrl = `https://productreviews.review${routePath}`;
+  const tags = [
+    `<link rel="alternate" hreflang="en" href="${canonicalUrl}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`
+  ].join("\n    ");
+  return html.replace(/<\/head>/i, `    ${tags}\n</head>`);
 }
 
 function renderReviewHtml(r: ReviewRecord, routePath: string, baseHtml: string): string {
@@ -703,7 +722,7 @@ function renderReviewHtml(r: ReviewRecord, routePath: string, baseHtml: string):
       </main>
     </div>`;
 
-  return html.replace(/<div id="root">\s*<\/div>/i, ssrBody);
+  return replaceRootHtml(html, ssrBody);
 }
 
 function renderCompareHtml(comp: CompareMeta, baseHtml: string): string {
@@ -767,7 +786,7 @@ function renderCompareHtml(comp: CompareMeta, baseHtml: string): string {
         </article>
       </main>
     </div>`;
-    html = html.replace(/<div id="root">\s*<\/div>/i, ssrCompare);
+    html = replaceRootHtml(html, ssrCompare);
   }
 
   return html;
@@ -830,7 +849,7 @@ function renderPolicyHtml(routePath: string, data: { title: string; description:
       </main>
     </div>`;
 
-  return html.replace(/<div id="root">\s*<\/div>/i, ssrPolicy);
+  return replaceRootHtml(html, ssrPolicy);
 }
 
 function renderNotFoundHtml(baseHtml: string, requestPath: string): string {
@@ -844,14 +863,21 @@ function renderNotFoundHtml(baseHtml: string, requestPath: string): string {
       </main>
     </div>`;
 
-  return baseHtml
+  const updatedHead = baseHtml
     .replace(/<title>.*?<\/title>/i, "<title>404 Page Not Found | productreviews.review</title>")
     .replace(/<meta name="description" content=".*?"\s*\/?>/i, `<meta name="description" content="The requested page could not be located on productreviews.review." />`)
     .replace(/<link rel="canonical" href=".*?"\s*\/?>/i, "")
     .replace(/<meta name="robots" content=".*?"\s*\/?>/i, `<meta name="robots" content="noindex, follow" />`)
-    .replace(/<!-- Schema\.org JSON-LD structured data -->[\s\S]*?<script type="application\/ld\+json">[\s\S]*?<\/script>/i, "")
-    .replace(/<div id="root">\s*<\/div>/i, notFoundBody);
+    .replace(/<!-- Schema\.org JSON-LD structured data -->[\s\S]*?<script type="application\/ld\+json">[\s\S]*?<\/script>/i, "");
+
+  return replaceRootHtml(updatedHead, notFoundBody);
 }
+
+const GONE_LEGACY_PATHS = new Set([
+  "/sitemap-main.xml",
+  "/sitemap_index.xml",
+  "/faq-manifest.json"
+]);
 
 export default async function handler(req: any, res: any) {
   try {
@@ -864,6 +890,15 @@ export default async function handler(req: any, res: any) {
       targetPath = `/${targetPath}`;
     }
     const cleanPath = (targetPath.split("?")[0].replace(/\/+$/, "")) || "/";
+
+    if (GONE_LEGACY_PATHS.has(cleanPath)) {
+      res.statusCode = 410;
+      res.setHeader("Content-Type", "text/plain; charset=utf-8");
+      res.setHeader("X-Robots-Tag", "noindex, nofollow");
+      res.setHeader("Cache-Control", "public, max-age=86400");
+      res.end("410 Gone: Use https://productreviews.review/sitemap.xml");
+      return;
+    }
 
     const baseHtml = await loadBaseHtml(req);
 

@@ -350,6 +350,13 @@ const MARKET_HREFLANG_MAP: Record<string, string> = {
   SG: "en-sg"
 };
 
+function replaceRootHtml(html: string, ssrRootDiv: string): string {
+  return html.replace(
+    /<div id="root"><!--SSR_ROOT_START-->[\s\S]*?<!--SSR_ROOT_END--><\/div>|<div id="root">\s*<\/div>/i,
+    ssrRootDiv
+  );
+}
+
 export function renderPilotHtml(pilotPage: PilotPage, baseHtml: string): string {
   const canonicalUrl = `https://productreviews.review${pilotPage.path}`;
 
@@ -365,16 +372,11 @@ export function renderPilotHtml(pilotPage: PilotPage, baseHtml: string): string 
     .replace(/<meta name="twitter:url" content=".*?"\s*\/?>/i, `<meta name="twitter:url" content="${canonicalUrl}" />`)
     .replace(/<!-- Schema\.org JSON-LD structured data -->[\s\S]*?<script type="application\/ld\+json">[\s\S]*?<\/script>/i, "");
 
-  if (pilotPage.type !== "policy") {
-    const hreflangTags = Object.entries(MARKET_HREFLANG_MAP).map(([market, lang]) => {
-      const href = pilotPage.path === "/"
-        ? `https://productreviews.review/?market=${market}`
-        : `https://productreviews.review${pilotPage.path}?market=${market}`;
-      return `<link rel="alternate" hreflang="${lang}" href="${href}" />`;
-    }).join("\n    ");
-    const xDefaultTag = `<link rel="alternate" hreflang="x-default" href="https://productreviews.review${pilotPage.path}" />`;
-    html = html.replace(/<\/head>/i, `    ${hreflangTags}\n    ${xDefaultTag}\n</head>`);
-  }
+  const canonicalHreflang = [
+    `<link rel="alternate" hreflang="en" href="${canonicalUrl}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${canonicalUrl}" />`
+  ].join("\n    ");
+  html = html.replace(/<\/head>/i, `    ${canonicalHreflang}\n</head>`);
 
   if (pilotPage.record) {
     const r = pilotPage.record;
@@ -591,7 +593,7 @@ export function renderPilotHtml(pilotPage: PilotPage, baseHtml: string): string 
     </div>
     `;
 
-    html = html.replace(/<div id="root">\s*<\/div>/i, ssrContent);
+    html = replaceRootHtml(html, ssrContent);
   } else if (pilotPage.compareRecords) {
     const [r1, r2] = pilotPage.compareRecords;
     const jsonLdScript = `
@@ -649,7 +651,7 @@ export function renderPilotHtml(pilotPage: PilotPage, baseHtml: string): string 
       </main>
     </div>
     `;
-    html = html.replace(/<div id="root">\s*<\/div>/i, ssrCompareContent);
+    html = replaceRootHtml(html, ssrCompareContent);
   } else if (pilotPage.type === "policy" && pilotPage.policy) {
     const p = pilotPage.policy;
     const jsonLdScript = `
@@ -706,7 +708,7 @@ export function renderPilotHtml(pilotPage: PilotPage, baseHtml: string): string 
       </main>
     </div>
     `;
-    html = html.replace(/<div id="root">\s*<\/div>/i, ssrPolicyContent);
+    html = replaceRootHtml(html, ssrPolicyContent);
   }
 
   return html;
@@ -726,11 +728,12 @@ export function render404Html(baseHtml: string, requestPath: string): string {
     </div>
   `;
 
-  return baseHtml
+  const updatedHead = baseHtml
     .replace(/<title>.*?<\/title>/i, `<title>${notFoundTitle}</title>`)
     .replace(/<meta name="description" content=".*?"\s*\/?>/i, `<meta name="description" content="${notFoundDesc}" />`)
     .replace(/<link rel="canonical" href=".*?"\s*\/?>/i, "")
     .replace(/<meta name="robots" content=".*?"\s*\/?>/i, `<meta name="robots" content="noindex, follow" />`)
-    .replace(/<!-- Schema\.org JSON-LD structured data -->[\s\S]*?<script type="application\/ld\+json">[\s\S]*?<\/script>/i, "")
-    .replace(/<div id="root">\s*<\/div>/i, notFoundBody);
+    .replace(/<!-- Schema\.org JSON-LD structured data -->[\s\S]*?<script type="application\/ld\+json">[\s\S]*?<\/script>/i, "");
+
+  return replaceRootHtml(updatedHead, notFoundBody);
 }

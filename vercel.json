@@ -10,8 +10,16 @@
       "destination": "/sitemap.xml"
     },
     {
+      "source": "/sitemap-main.xml",
+      "destination": "/api/ssr?path=/sitemap-main.xml"
+    },
+    {
       "source": "/sitemap_index.xml",
-      "destination": "/sitemap.xml"
+      "destination": "/api/ssr?path=/sitemap_index.xml"
+    },
+    {
+      "source": "/faq-manifest.json",
+      "destination": "/api/ssr?path=/faq-manifest.json"
     },
     {
       "source": "/review/:slug*",
@@ -74,53 +82,6 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=3600, s-maxage=86400"
-        }
-      ]
-    },
-    {
-      "source": "/sitemap-main.xml",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/xml; charset=utf-8"
-        },
-        {
-          "key": "Content-Disposition",
-          "value": "inline"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        },
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600, s-maxage=86400"
-        }
-      ]
-    },
-    {
-      "source": "/sitemap_index.xml",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/xml; charset=utf-8"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex"
-        }
-      ]
-    },
-    {
-      "source": "/faq-manifest.json",
-      "headers": [
-        {
-          "key": "Content-Type",
-          "value": "application/json; charset=utf-8"
-        },
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
         }
       ]
     },
