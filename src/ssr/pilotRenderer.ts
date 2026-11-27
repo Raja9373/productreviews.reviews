@@ -404,7 +404,7 @@ export function renderPilotHtml(pilotPage: PilotPage, baseHtml: string): string 
           "@type": "BreadcrumbList",
           "itemListElement": [
             { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://productreviews.review/" },
-            { "@type": "ListItem", "position": 2, "name": "${r.category}", "item": "https://productreviews.review/?category=${categorySlug}" },
+            { "@type": "ListItem", "position": 2, "name": "${r.category}", "item": "https://productreviews.review/#featured-products" },
             { "@type": "ListItem", "position": 3, "name": "${r.name}", "item": "${canonicalUrl}" }
           ]
         },
@@ -471,7 +471,7 @@ export function renderPilotHtml(pilotPage: PilotPage, baseHtml: string): string 
       <main style="max-width: 900px; margin: 0 auto; padding: 24px 16px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #e4e4e7; background-color: #09090b; line-height: 1.6;">
         <nav aria-label="Breadcrumb" style="font-size: 13px; color: #a1a1aa; margin-bottom: 16px;">
           <a href="/" style="color: #FFE600; text-decoration: none;">Home</a> &gt; 
-          <a href="/?category=${categorySlug}" style="color: #FFE600; text-decoration: none;">${r.category}</a> &gt; 
+          <a href="/#featured-products" style="color: #FFE600; text-decoration: none;">${r.category}</a> &gt; 
           <span>${r.name}</span>
         </nav>
 

@@ -649,7 +649,7 @@ function renderReviewHtml(r: ReviewRecord, routePath: string, baseHtml: string):
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: "https://productreviews.review/" },
-            { "@type": "ListItem", position: 2, name: r.category, item: `https://productreviews.review/?category=${categorySlug}` },
+            { "@type": "ListItem", position: 2, name: r.category, item: "https://productreviews.review/#featured-products" },
             { "@type": "ListItem", position: 3, name: r.name, item: canonicalUrl }
           ]
         },
@@ -900,7 +900,56 @@ export default async function handler(req: any, res: any) {
       return;
     }
 
+    const urlQueryString = (req.url || "").includes("?") ? (req.url || "").split("?")[1] : "";
+    const rawParams = new URLSearchParams(urlQueryString);
+    const hasRedundantQuery =
+      req.query?.market !== undefined ||
+      req.query?.category !== undefined ||
+      req.query?.stripQuery === "1" ||
+      rawParams.has("market") ||
+      rawParams.has("category") ||
+      rawParams.has("stripQuery");
+
+    if (hasRedundantQuery) {
+      let canonicalTargetPath: string | null = null;
+      if (cleanPath === "/") {
+        canonicalTargetPath = "/";
+      } else if (POLICY_PAGES[cleanPath]) {
+        canonicalTargetPath = cleanPath;
+      } else if (cleanPath.startsWith("/review/")) {
+        const slug = cleanPath.replace("/review/", "");
+        const record = getReview(slug);
+        if (record) {
+          canonicalTargetPath = `/review/${record.slug}`;
+        }
+      } else if (cleanPath.startsWith("/compare/")) {
+        const slug = cleanPath.replace("/compare/", "");
+        const comp = COMPARES.find((c) => c.slug === slug);
+        if (comp) {
+          canonicalTargetPath = `/compare/${comp.slug}`;
+        }
+      }
+
+      if (canonicalTargetPath) {
+        const destination = `https://productreviews.review${canonicalTargetPath}`;
+        res.statusCode = 301;
+        res.setHeader("Location", destination);
+        res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
+        res.end();
+        return;
+      }
+    }
+
     const baseHtml = await loadBaseHtml(req);
+
+    if (cleanPath === "/") {
+      res.statusCode = 200;
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400");
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.end(baseHtml);
+      return;
+    }
 
     if (POLICY_PAGES[cleanPath]) {
       const html = renderPolicyHtml(cleanPath, POLICY_PAGES[cleanPath], baseHtml);

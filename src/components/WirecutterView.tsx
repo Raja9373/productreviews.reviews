@@ -26,7 +26,7 @@ export const WirecutterView: React.FC<WirecutterViewProps> = ({
 
   const title = `The Best ${category} of 2026: Tested Reviews`;
   const desc = `Independent lab tests, benchmark rankings, and Amazon pricing across global stores to find the absolute best ${category.toLowerCase()} for your needs.`;
-  const canonicalUrl = `https://productreviews.review/?category=${encodeURIComponent(category.toLowerCase())}`;
+  const canonicalUrl = "https://productreviews.review/";
 
   useDocumentMeta({
     title,
@@ -52,7 +52,7 @@ export const WirecutterView: React.FC<WirecutterViewProps> = ({
           canonicalUrl={canonicalUrl}
           breadcrumbs={[
             { name: "Home", url: "https://productreviews.review/" },
-            { name: category, url: canonicalUrl }
+            { name: category, url: "https://productreviews.review/#featured-products" }
           ]}
         />
       )}

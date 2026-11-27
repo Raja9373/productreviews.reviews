@@ -12,7 +12,7 @@ async function startServer() {
   const PORT = 3000;
   app.use(express.json());
 
-  // Canonical domain redirect
+  // Canonical domain & query-parameter redirect
   app.use((req, res, next) => {
     const host = (req.headers["host"] || req.hostname || "").toString().toLowerCase();
     const proto = (req.headers["x-forwarded-proto"] || req.protocol || "http").toString().toLowerCase();
@@ -20,6 +20,16 @@ async function startServer() {
       const targetUrl = `https://productreviews.review${req.originalUrl || "/"}`;
       return res.redirect(301, targetUrl);
     }
+
+    // Strip redundant ?market= and ?category= parameters on page routes (never touch /api/*)
+    if (!req.path.startsWith("/api/") && (req.query.market !== undefined || req.query.category !== undefined)) {
+      const cleanPath = (req.path.replace(/\/+$/, "")) || "/";
+      const isProdHost = host === "productreviews.review" || host.endsWith(".productreviews.review");
+      const targetUrl = isProdHost ? `https://productreviews.review${cleanPath}` : cleanPath;
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400");
+      return res.redirect(301, targetUrl);
+    }
+
     next();
   });
 

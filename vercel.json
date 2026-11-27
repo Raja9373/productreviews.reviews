@@ -6,6 +6,26 @@
   },
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "market"
+        }
+      ],
+      "destination": "/api/ssr?path=/&stripQuery=1"
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "category"
+        }
+      ],
+      "destination": "/api/ssr?path=/&stripQuery=1"
+    },
+    {
       "source": "/api/sitemap",
       "destination": "/sitemap.xml"
     },

@@ -39,10 +39,9 @@ export const ProductReviewSchemaInjector: React.FC<ProductReviewSchemaProps> = (
       document.head.appendChild(existingScript);
     }
 
-    const categorySlug = category.toLowerCase().replace(/\s+/g, "-");
     const defaultBreadcrumbs = breadcrumbs || [
       { name: "Home", url: "https://productreviews.review/" },
-      { name: category, url: `https://productreviews.review/?category=${encodeURIComponent(categorySlug)}` },
+      { name: category, url: "https://productreviews.review/#featured-products" },
       { name: productName, url: canonicalUrl }
     ];
 
