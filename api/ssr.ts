@@ -657,17 +657,38 @@ function renderReviewHtml(r: ReviewRecord, routePath: string, baseHtml: string):
           "@type": "Product",
           name: r.name,
           category: r.category,
+          description: r.summary,
+          sku: r.amazonAsin,
           brand: { "@type": "Brand", name: r.brand },
           review: {
             "@type": "Review",
-            reviewRating: { "@type": "Rating", ratingValue: String(r.rating), bestRating: "5" },
+            name: `${r.name} Editorial Lab Review`,
+            reviewRating: { "@type": "Rating", ratingValue: String(r.rating), bestRating: "5", worstRating: "1" },
             author: { "@type": "Organization", name: "productreviews.review Editorial Testing Lab" },
             reviewBody: r.verdict,
-            positiveNotes: { "@type": "ItemList", itemListElement: r.pros },
-            negativeNotes: { "@type": "ItemList", itemListElement: r.cons }
+            positiveNotes: {
+              "@type": "ItemList",
+              itemListElement: r.pros.map((p, idx) => ({ "@type": "ListItem", position: idx + 1, name: p }))
+            },
+            negativeNotes: {
+              "@type": "ItemList",
+              itemListElement: r.cons.map((c, idx) => ({ "@type": "ListItem", position: idx + 1, name: c }))
+            }
           },
-          aggregateRating: { "@type": "AggregateRating", ratingValue: String(r.rating), reviewCount: String(r.reviewCount) },
-          offers: { "@type": "AggregateOffer", priceCurrency: "USD", lowPrice: String(r.priceUSD), availability: "https://schema.org/InStock" }
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: String(r.rating),
+            reviewCount: String(r.reviewCount),
+            bestRating: "5",
+            worstRating: "1"
+          },
+          offers: {
+            "@type": "AggregateOffer",
+            priceCurrency: "USD",
+            lowPrice: String(r.priceUSD),
+            availability: "https://schema.org/InStock",
+            url: canonicalUrl
+          }
         },
         {
           "@type": "WebPage",

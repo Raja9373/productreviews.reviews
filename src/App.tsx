@@ -157,6 +157,104 @@ export function App() {
     }
   }, [selectedProduct, selectedComparison, activePolicy]);
 
+  // Inject route-specific JSON-LD for comparison & editorial policy views during SPA navigation
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const scriptId = "dynamic-route-page-schema";
+    const existing = document.getElementById(scriptId);
+
+    if (!selectedComparison && !activePolicy) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    let script = existing as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement("script");
+      script.id = scriptId;
+      script.type = "application/ld+json";
+      document.head.appendChild(script);
+    }
+
+    if (selectedComparison) {
+      const canonicalUrl = `https://productreviews.review/compare/${selectedComparison.slug}`;
+      const r1 = contentRepository.getBySlug(selectedComparison.productASlug);
+      const r2 = contentRepository.getBySlug(selectedComparison.productBSlug);
+      script.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://productreviews.review/" },
+              { "@type": "ListItem", position: 2, name: "Comparisons", item: "https://productreviews.review/#comparison-shootouts" },
+              { "@type": "ListItem", position: 3, name: selectedComparison.title, item: canonicalUrl }
+            ]
+          },
+          {
+            "@type": "ItemList",
+            name: selectedComparison.title,
+            description: selectedComparison.metaDescription,
+            itemListElement: [
+              ...(r1 ? [{ "@type": "ListItem", position: 1, name: r1.name, url: `https://productreviews.review/review/${r1.slug}` }] : []),
+              ...(r2 ? [{ "@type": "ListItem", position: 2, name: r2.name, url: `https://productreviews.review/review/${r2.slug}` }] : [])
+            ]
+          }
+        ]
+      });
+    } else if (activePolicy) {
+      const policyMeta: Record<PolicyType, { path: string; name: string; schemaType: string }> = {
+        privacy: { path: "/privacy", name: "Privacy Policy", schemaType: "WebPage" },
+        terms: { path: "/terms", name: "Terms of Service", schemaType: "WebPage" },
+        affiliate: { path: "/affiliate-disclosure", name: "Amazon Affiliate Disclosure", schemaType: "WebPage" },
+        about: { path: "/about", name: "About Our Hardware Testing Lab", schemaType: "AboutPage" },
+        contact: { path: "/contact", name: "Contact Editorial Support", schemaType: "ContactPage" },
+        editorial: { path: "/editorial-policy", name: "Editorial Policy & Testing Methodology", schemaType: "WebPage" }
+      };
+      const meta = policyMeta[activePolicy];
+      const canonicalUrl = `https://productreviews.review${meta.path}`;
+      script.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://productreviews.review/" },
+              { "@type": "ListItem", position: 2, name: meta.name, item: canonicalUrl }
+            ]
+          },
+          {
+            "@type": meta.schemaType,
+            name: meta.name,
+            url: canonicalUrl,
+            publisher: {
+              "@type": "Organization",
+              name: "productreviews.review Editorial Board",
+              url: "https://productreviews.review/"
+            }
+          }
+        ]
+      });
+    }
+
+    return () => {
+      const el = document.getElementById(scriptId);
+      if (el) el.remove();
+    };
+  }, [selectedComparison, activePolicy]);
+
+  const currentRoutePath = selectedProduct
+    ? `/review/${selectedProduct.slug}`
+    : selectedComparison
+    ? `/compare/${selectedComparison.slug}`
+    : activePolicy
+    ? activePolicy === "affiliate"
+      ? "/affiliate-disclosure"
+      : activePolicy === "editorial"
+      ? "/editorial-policy"
+      : `/${activePolicy}`
+    : "/";
+
   const allProducts = contentRepository.getAll();
 
   const handleSelectProduct = (record: ReviewRecord) => {
@@ -228,19 +326,7 @@ export function App() {
       {/* Dynamic Canonical Hreflang Tags */}
       <HreflangInjector
         currentMarket={currentMarket}
-        routePath={
-          selectedProduct
-            ? `/review/${selectedProduct.slug}`
-            : selectedComparison
-            ? `/compare/${selectedComparison.slug}`
-            : activePolicy
-            ? activePolicy === "affiliate"
-              ? "/affiliate-disclosure"
-              : activePolicy === "editorial"
-              ? "/editorial-policy"
-              : `/${activePolicy}`
-            : "/"
-        }
+        routePath={currentRoutePath}
       />
 
       {/* SEO Schema.org JSON-LD Injected into DOM */}
@@ -249,11 +335,16 @@ export function App() {
           productName={selectedProduct.name}
           category={selectedProduct.category}
           brand={selectedProduct.brand}
+          description={selectedProduct.summary}
+          sku={selectedProduct.amazonAsin}
+          priceUSD={selectedProduct.priceUSD}
           ratingValue={selectedProduct.rating}
           reviewCount={selectedProduct.reviewCount}
-          reviewTitle="Hardware Review & Score"
+          reviewTitle={`${selectedProduct.name} Editorial Lab Review`}
           reviewBody={selectedProduct.verdict}
-          authorName="productreviews.review Research Board"
+          authorName="productreviews.review Editorial Testing Lab"
+          pros={selectedProduct.pros}
+          cons={selectedProduct.cons}
           canonicalUrl={`https://productreviews.review/review/${selectedProduct.slug}`}
           faqs={selectedProduct.faqList?.map((f) => ({ question: f.question, answer: f.answer }))}
         />
@@ -322,7 +413,7 @@ export function App() {
       />
 
       {/* Internal SEO Status Indicator */}
-      <SEOStatusIndicator />
+      <SEOStatusIndicator routePath={currentRoutePath} />
     </div>
   );
 }

@@ -410,33 +410,39 @@ export function renderPilotHtml(pilotPage: PilotPage, baseHtml: string): string 
         },
         {
           "@type": "Product",
-          "name": "${r.name}",
-          "category": "${r.category}",
-          "brand": { "@type": "Brand", "name": "${r.brand}" },
+          "name": ${JSON.stringify(r.name)},
+          "category": ${JSON.stringify(r.category)},
+          "description": ${JSON.stringify(r.summary)},
+          "sku": ${JSON.stringify(r.amazonAsin)},
+          "brand": { "@type": "Brand", "name": ${JSON.stringify(r.brand)} },
           "review": {
             "@type": "Review",
-            "reviewRating": { "@type": "Rating", "ratingValue": "${r.rating}", "bestRating": "5" },
+            "name": ${JSON.stringify(`${r.name} Editorial Lab Review`)},
+            "reviewRating": { "@type": "Rating", "ratingValue": "${r.rating}", "bestRating": "5", "worstRating": "1" },
             "author": { "@type": "Organization", "name": "productreviews.review Editorial Testing Lab" },
-            "reviewBody": "${r.verdict}",
+            "reviewBody": ${JSON.stringify(r.verdict)},
             "positiveNotes": {
               "@type": "ItemList",
-              "itemListElement": ${JSON.stringify(r.pros)}
+              "itemListElement": ${JSON.stringify(r.pros.map((p, idx) => ({ "@type": "ListItem", position: idx + 1, name: p })))}
             },
             "negativeNotes": {
               "@type": "ItemList",
-              "itemListElement": ${JSON.stringify(r.cons)}
+              "itemListElement": ${JSON.stringify(r.cons.map((c, idx) => ({ "@type": "ListItem", position: idx + 1, name: c })))}
             }
           },
           "aggregateRating": {
             "@type": "AggregateRating",
             "ratingValue": "${r.rating}",
-            "reviewCount": "${r.reviewCount}"
+            "reviewCount": "${r.reviewCount}",
+            "bestRating": "5",
+            "worstRating": "1"
           },
           "offers": {
             "@type": "AggregateOffer",
             "priceCurrency": "USD",
             "lowPrice": "${r.priceUSD}",
-            "availability": "https://schema.org/InStock"
+            "availability": "https://schema.org/InStock",
+            "url": "${canonicalUrl}"
           }
         },
         {

@@ -2,8 +2,8 @@ import React, { useState } from "react";
 import { useSeoAudit } from "./useSeoAudit";
 import { ShieldCheck, ChevronUp, ChevronDown, CheckCircle2, AlertTriangle, XCircle, RefreshCw } from "lucide-react";
 
-export const SEOStatusIndicator: React.FC = () => {
-  const { result, reevaluate } = useSeoAudit();
+export const SEOStatusIndicator: React.FC<{ routePath?: string }> = ({ routePath }) => {
+  const { result, reevaluate } = useSeoAudit(routePath);
   const [isOpen, setIsOpen] = useState(false);
 
   const getScoreBadgeColor = (score: number) => {

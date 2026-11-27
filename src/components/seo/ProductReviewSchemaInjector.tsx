@@ -4,11 +4,16 @@ export interface ProductReviewSchemaProps {
   productName: string;
   category: string;
   brand?: string;
+  description?: string;
+  sku?: string;
+  priceUSD?: number;
   ratingValue?: number | string;
   reviewCount?: number | string;
   reviewTitle?: string;
   reviewBody?: string;
   authorName?: string;
+  pros?: string[];
+  cons?: string[];
   canonicalUrl?: string;
   breadcrumbs?: Array<{ name: string; url: string }>;
   faqs?: Array<{ question: string; answer: string }>;
@@ -18,11 +23,16 @@ export const ProductReviewSchemaInjector: React.FC<ProductReviewSchemaProps> = (
   productName,
   category,
   brand = "Editorial Benchmark Labs",
+  description,
+  sku,
+  priceUSD,
   ratingValue = "4.8",
   reviewCount = "128",
   reviewTitle = "Hardware Review",
   reviewBody = "Key verdict and findings: Thoroughly lab-tested against strict hardware benchmarks, thermal stress, and long-term battery performance standards.",
   authorName = "Editorial Research Board",
+  pros,
+  cons,
   canonicalUrl = "https://productreviews.review/",
   breadcrumbs,
   faqs
@@ -46,92 +56,136 @@ export const ProductReviewSchemaInjector: React.FC<ProductReviewSchemaProps> = (
     ];
 
     const breadcrumbListSchema = {
-      "@context": "https://schema.org",
       "@type": "BreadcrumbList",
-      "itemListElement": defaultBreadcrumbs.map((crumb, idx) => ({
+      itemListElement: defaultBreadcrumbs.map((crumb, idx) => ({
         "@type": "ListItem",
-        "position": idx + 1,
-        "name": crumb.name,
-        "item": crumb.url
+        position: idx + 1,
+        name: crumb.name,
+        item: crumb.url
       }))
     };
 
-    const productSchema: any = {
-      "@context": "https://schema.org",
+    const positiveNotesList = (pros && pros.length > 0 ? pros : ["Lab-tested benchmarks", "Hardware evidence-based verdict"]).map(
+      (note, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: note
+      })
+    );
+
+    const negativeNotesList = (cons || []).map((note, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: note
+    }));
+
+    const productSchema: Record<string, any> = {
       "@type": "Product",
-      "name": productName,
-      "category": category,
-      "brand": {
+      name: productName,
+      category,
+      description: description || reviewBody,
+      ...(sku ? { sku } : {}),
+      brand: {
         "@type": "Brand",
-        "name": brand
+        name: brand
       },
-      "review": {
+      review: {
         "@type": "Review",
-        "name": reviewTitle,
-        "reviewBody": reviewBody,
-        "author": {
-          "@type": "Organization",
-          "name": authorName
+        name: reviewTitle,
+        reviewBody,
+        reviewRating: {
+          "@type": "Rating",
+          ratingValue: String(ratingValue),
+          bestRating: "5",
+          worstRating: "1"
         },
-        "positiveNotes": {
+        author: {
+          "@type": "Organization",
+          name: authorName
+        },
+        positiveNotes: {
           "@type": "ItemList",
-          "itemListElement": ["Lab-tested benchmarks", "Hardware evidence-based verdict"]
-        }
+          itemListElement: positiveNotesList
+        },
+        ...(negativeNotesList.length > 0
+          ? {
+              negativeNotes: {
+                "@type": "ItemList",
+                itemListElement: negativeNotesList
+              }
+            }
+          : {})
       },
-      "aggregateRating": {
+      aggregateRating: {
         "@type": "AggregateRating",
-        "ratingValue": String(ratingValue),
-        "reviewCount": String(reviewCount),
-        "bestRating": "5",
-        "worstRating": "1"
-      }
+        ratingValue: String(ratingValue),
+        reviewCount: String(reviewCount),
+        bestRating: "5",
+        worstRating: "1"
+      },
+      ...(priceUSD
+        ? {
+            offers: {
+              "@type": "AggregateOffer",
+              priceCurrency: "USD",
+              lowPrice: String(priceUSD),
+              availability: "https://schema.org/InStock",
+              url: canonicalUrl
+            }
+          }
+        : {})
     };
 
     const speakableSchema = {
-      "@context": "https://schema.org",
       "@type": "WebPage",
-      "name": productName,
-      "speakable": {
+      name: productName,
+      speakable: {
         "@type": "SpeakableSpecification",
-        "cssSelector": [
-          "h1",
-          "article p"
-        ]
+        cssSelector: ["h1", "article p"]
       },
-      "url": canonicalUrl
+      url: canonicalUrl
     };
 
     const schemaGraph: any[] = [breadcrumbListSchema, productSchema, speakableSchema];
 
     if (faqs && faqs.length > 0) {
       schemaGraph.push({
-        "@context": "https://schema.org",
         "@type": "FAQPage",
-        "mainEntity": faqs.map((f) => ({
+        mainEntity: faqs.map((f) => ({
           "@type": "Question",
-          "name": f.question,
-          "acceptedAnswer": {
+          name: f.question,
+          acceptedAnswer: {
             "@type": "Answer",
-            "text": f.answer
+            text: f.answer
           }
         }))
       });
     }
 
     existingScript.textContent = JSON.stringify(
-      schemaGraph.length === 1 ? schemaGraph[0] : { "@context": "https://schema.org", "@graph": schemaGraph },
+      { "@context": "https://schema.org", "@graph": schemaGraph },
       null,
       2
     );
+
+    return () => {
+      const el = document.getElementById(scriptId);
+      if (el) el.remove();
+    };
   }, [
     productName,
     category,
     brand,
+    description,
+    sku,
+    priceUSD,
     ratingValue,
     reviewCount,
     reviewTitle,
     reviewBody,
     authorName,
+    pros,
+    cons,
     canonicalUrl,
     breadcrumbs,
     faqs

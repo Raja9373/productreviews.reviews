@@ -48,91 +48,179 @@ export function runDeepSeoAudit(): SeoAuditResult {
     } catch {}
   }
 
-  // 1. schema-product
+  const pathname = (typeof window !== "undefined" ? window.location.pathname : "/").replace(/\/+$/, "") || "/";
+  const isReviewPage = pathname.startsWith("/review/");
+  const isComparePage = pathname.startsWith("/compare/");
+  const isHomePage = pathname === "/";
+
+  // 1. Product / Primary Page Entity Schema
   const productEntity = allJsonLd.find((e) => e["@type"] === "Product");
-  if (productEntity && productEntity.name) {
-    checks.push({
-      id: "schema-product",
-      name: "Schema.org Product Entity",
-      category: "Schema",
-      status: "pass",
-      message: `Found valid Product schema: "${productEntity.name}"`
-    });
+  const websiteEntity = allJsonLd.find((e) => e["@type"] === "WebSite");
+  const orgEntity = allJsonLd.find((e) => e["@type"] === "Organization");
+  const itemListEntity = allJsonLd.find((e) => e["@type"] === "ItemList");
+  const pageEntity = allJsonLd.find(
+    (e) => e["@type"] === "WebPage" || e["@type"] === "AboutPage" || e["@type"] === "ContactPage"
+  );
+
+  if (isReviewPage) {
+    if (productEntity && productEntity.name) {
+      checks.push({
+        id: "schema-product",
+        name: "Schema.org Product Entity",
+        category: "Schema",
+        status: "pass",
+        message: `Found valid Product schema: "${productEntity.name}"`
+      });
+    } else {
+      checks.push({
+        id: "schema-product",
+        name: "Schema.org Product Entity",
+        category: "Schema",
+        status: "fail",
+        message: "Missing Schema.org Product structured data."
+      });
+    }
+
+    // 2. schema-review
+    const reviewEntity =
+      allJsonLd.find((e) => e["@type"] === "Review") ||
+      (productEntity && productEntity.review);
+    if (reviewEntity && (reviewEntity.reviewBody || reviewEntity.name) && reviewEntity.reviewRating?.ratingValue) {
+      checks.push({
+        id: "schema-review",
+        name: "Schema.org Review Entity",
+        category: "Schema",
+        status: "pass",
+        message: `Found valid Review schema (${reviewEntity.reviewRating.ratingValue}/5) by ${reviewEntity.author?.name || "Editorial Board"}.`
+      });
+    } else {
+      checks.push({
+        id: "schema-review",
+        name: "Schema.org Review Entity",
+        category: "Schema",
+        status: "fail",
+        message: "Missing Schema.org Review structured data entity with reviewRating."
+      });
+    }
+
+    // 3. schema-aggregate-rating
+    const aggRating =
+      allJsonLd.find((e) => e["@type"] === "AggregateRating") ||
+      (productEntity && productEntity.aggregateRating);
+    if (aggRating && aggRating.ratingValue && (aggRating.reviewCount || aggRating.ratingCount)) {
+      checks.push({
+        id: "schema-aggregate-rating",
+        name: "Aggregate Rating Schema",
+        category: "Schema",
+        status: "pass",
+        message: `Valid rating ${aggRating.ratingValue}/5 from ${aggRating.reviewCount || aggRating.ratingCount} reviews.`
+      });
+    } else {
+      checks.push({
+        id: "schema-aggregate-rating",
+        name: "Aggregate Rating Schema",
+        category: "Schema",
+        status: "fail",
+        message: "Missing AggregateRating schema with ratingValue & reviewCount."
+      });
+    }
+  } else if (isHomePage) {
+    if (websiteEntity && orgEntity) {
+      checks.push({
+        id: "schema-website-org",
+        name: "WebSite & Organization Schema",
+        category: "Schema",
+        status: "pass",
+        message: `Valid WebSite & Organization schema (${orgEntity.name}) configured for homepage.`
+      });
+    } else {
+      checks.push({
+        id: "schema-website-org",
+        name: "WebSite & Organization Schema",
+        category: "Schema",
+        status: "fail",
+        message: "Missing WebSite or Organization structured data on homepage."
+      });
+    }
+
+    if (itemListEntity && itemListEntity.itemListElement?.length > 0) {
+      checks.push({
+        id: "schema-directory-list",
+        name: "Reviewed Products ItemList",
+        category: "Schema",
+        status: "pass",
+        message: `Valid ItemList linking ${itemListEntity.itemListElement.length} review pages (Product/Review schemas properly scoped to /review/* pages).`
+      });
+    } else {
+      checks.push({
+        id: "schema-directory-list",
+        name: "Reviewed Products ItemList",
+        category: "Schema",
+        status: "fail",
+        message: "Missing ItemList schema for homepage review directory."
+      });
+    }
+  } else if (isComparePage) {
+    if (itemListEntity && itemListEntity.itemListElement?.length >= 2) {
+      checks.push({
+        id: "schema-compare-list",
+        name: "Comparison ItemList Schema",
+        category: "Schema",
+        status: "pass",
+        message: `Valid comparison ItemList referencing ${itemListEntity.itemListElement.length} reviewed products.`
+      });
+    } else {
+      checks.push({
+        id: "schema-compare-list",
+        name: "Comparison ItemList Schema",
+        category: "Schema",
+        status: "fail",
+        message: "Missing ItemList structured data for head-to-head comparison."
+      });
+    }
   } else {
-    checks.push({
-      id: "schema-product",
-      name: "Schema.org Product Entity",
-      category: "Schema",
-      status: "fail",
-      message: "Missing Schema.org Product structured data."
-    });
+    if (pageEntity || orgEntity) {
+      checks.push({
+        id: "schema-editorial-page",
+        name: "Editorial WebPage Schema",
+        category: "Schema",
+        status: "pass",
+        message: `Valid ${pageEntity?.["@type"] || "Organization"} schema configured for this editorial page.`
+      });
+    } else {
+      checks.push({
+        id: "schema-editorial-page",
+        name: "Editorial WebPage Schema",
+        category: "Schema",
+        status: "fail",
+        message: "Missing WebPage structured data for editorial page."
+      });
+    }
   }
 
-  // 2. schema-review
-  const reviewEntity =
-    allJsonLd.find((e) => e["@type"] === "Review") ||
-    (productEntity && productEntity.review);
-  if (reviewEntity && (reviewEntity.reviewBody || reviewEntity.name)) {
-    checks.push({
-      id: "schema-review",
-      name: "Schema.org Review Entity",
-      category: "Schema",
-      status: "pass",
-      message: `Found Review schema with editorial author: ${reviewEntity.author?.name || "Editorial Board"}`
-    });
-  } else {
-    checks.push({
-      id: "schema-review",
-      name: "Schema.org Review Entity",
-      category: "Schema",
-      status: "fail",
-      message: "Missing Schema.org Review structured data entity."
-    });
-  }
-
-  // 3. schema-aggregate-rating
-  const aggRating =
-    allJsonLd.find((e) => e["@type"] === "AggregateRating") ||
-    (productEntity && productEntity.aggregateRating);
-  if (aggRating && aggRating.ratingValue && (aggRating.reviewCount || aggRating.ratingCount)) {
-    checks.push({
-      id: "schema-aggregate-rating",
-      name: "Aggregate Rating Schema",
-      category: "Schema",
-      status: "pass",
-      message: `Valid rating ${aggRating.ratingValue}/5 from ${aggRating.reviewCount || aggRating.ratingCount} reviews.`
-    });
-  } else {
-    checks.push({
-      id: "schema-aggregate-rating",
-      name: "Aggregate Rating Schema",
-      category: "Schema",
-      status: "fail",
-      message: "Missing AggregateRating schema with ratingValue & reviewCount."
-    });
-  }
-
-  // 4. schema-faq
+  // 4. schema-faq (checked on homepage and review pages where FAQs exist)
   const faqEntity = allJsonLd.find((e) => e["@type"] === "FAQPage");
-  if (faqEntity && (faqEntity.mainEntity?.length > 0 || Array.isArray(faqEntity.mainEntity))) {
-    checks.push({
-      id: "schema-faq",
-      name: "FAQPage Structured Data",
-      category: "Schema",
-      status: "pass",
-      message: `Valid FAQPage schema found with ${faqEntity.mainEntity?.length || 1}+ questions.`
-    });
-  } else {
-    checks.push({
-      id: "schema-faq",
-      name: "FAQPage Structured Data",
-      category: "Schema",
-      status: "fail",
-      message: "Missing FAQPage structured data entity."
-    });
+  if (isHomePage || isReviewPage) {
+    if (faqEntity && (faqEntity.mainEntity?.length > 0 || Array.isArray(faqEntity.mainEntity))) {
+      checks.push({
+        id: "schema-faq",
+        name: "FAQPage Structured Data",
+        category: "Schema",
+        status: "pass",
+        message: `Valid FAQPage schema found with ${faqEntity.mainEntity?.length || 1}+ questions.`
+      });
+    } else if (isHomePage) {
+      checks.push({
+        id: "schema-faq",
+        name: "FAQPage Structured Data",
+        category: "Schema",
+        status: "fail",
+        message: "Missing FAQPage structured data entity."
+      });
+    }
   }
 
-  // 5. schema-breadcrumb
+  // 5. schema-breadcrumb (required on EVERY route)
   const breadcrumbEntity = allJsonLd.find((e) => e["@type"] === "BreadcrumbList");
   if (breadcrumbEntity && breadcrumbEntity.itemListElement?.length > 0) {
     checks.push({
@@ -357,7 +445,7 @@ export function runDeepSeoAudit(): SeoAuditResult {
   };
 }
 
-export function useSeoAudit() {
+export function useSeoAudit(routePath?: string) {
   const [result, setResult] = useState<SeoAuditResult>(() => runDeepSeoAudit());
 
   const reevaluate = () => {
@@ -365,9 +453,9 @@ export function useSeoAudit() {
   };
 
   useEffect(() => {
-    const t = setTimeout(reevaluate, 200);
+    const t = setTimeout(reevaluate, 250);
     return () => clearTimeout(t);
-  }, []);
+  }, [routePath]);
 
   return { result, reevaluate };
 }
