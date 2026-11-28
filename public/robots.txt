@@ -15,4 +15,4 @@ Allow: /
 User-agent: Bingbot
 Allow: /
 
-Sitemap: https://www.productreviews.review/sitemap.xml
+Sitemap: https://productreviews.review/sitemap.xml

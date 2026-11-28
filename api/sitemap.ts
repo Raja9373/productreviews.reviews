@@ -50,5 +50,10 @@ export default function (req: any, res: any) {
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
+  res.setHeader('Content-Length', Buffer.byteLength(xml, 'utf8'));
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
   res.end(xml);
 }

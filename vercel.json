@@ -6,14 +6,6 @@
   },
   "rewrites": [
     {
-      "source": "/sitemap.xml",
-      "destination": "/sitemap.xml"
-    },
-    {
-      "source": "/robots.txt",
-      "destination": "/robots.txt"
-    },
-    {
       "source": "/",
       "has": [
         {
@@ -34,12 +26,24 @@
       "destination": "/api/ssr?path=/&stripQuery=1"
     },
     {
-      "source": "/api/sitemap",
-      "destination": "/sitemap.xml"
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
     },
     {
       "source": "/sitemap-pages.xml",
-      "destination": "/sitemap.xml"
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/sitemap-main.xml",
+      "destination": "/api/ssr?path=/sitemap-main.xml"
+    },
+    {
+      "source": "/sitemap_index.xml",
+      "destination": "/api/ssr?path=/sitemap_index.xml"
+    },
+    {
+      "source": "/faq-manifest.json",
+      "destination": "/api/ssr?path=/faq-manifest.json"
     },
     {
       "source": "/review/:slug*",
