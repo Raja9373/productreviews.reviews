@@ -26,7 +26,7 @@ export const STATIC_CANONICAL_ROUTES: Array<{
 
 export function getCanonicalSitemapEntries(baseUrl: string = BASE_SITE_URL): SitemapEntry[] {
   const cleanBase = baseUrl.replace(/\/+$/, "");
-  const defaultLastmod = "2025-03-01";
+  const defaultLastmod = "2026-11-28";
   const entries: SitemapEntry[] = [];
   const seenLocs = new Set<string>();
 

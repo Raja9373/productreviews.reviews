@@ -30,6 +30,10 @@
       "destination": "/sitemap.xml"
     },
     {
+      "source": "/sitemap-pages.xml",
+      "destination": "/sitemap.xml"
+    },
+    {
       "source": "/sitemap-main.xml",
       "destination": "/api/ssr?path=/sitemap-main.xml"
     },
@@ -96,12 +100,21 @@
           "value": "application/xml; charset=utf-8"
         },
         {
-          "key": "Content-Disposition",
-          "value": "inline"
+          "key": "Cache-Control",
+          "value": "public, max-age=300, s-maxage=300"
+        }
+      ]
+    },
+    {
+      "source": "/sitemap-pages.xml",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/xml; charset=utf-8"
         },
         {
           "key": "Cache-Control",
-          "value": "public, max-age=3600, s-maxage=86400"
+          "value": "public, max-age=300, s-maxage=300"
         }
       ]
     },

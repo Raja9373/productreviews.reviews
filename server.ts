@@ -79,7 +79,7 @@ Sitemap: https://productreviews.review/sitemap.xml
     try {
       const xml = generateSitemapXml("https://productreviews.review");
       res.setHeader("Content-Type", "application/xml; charset=utf-8");
-      res.setHeader("Cache-Control", "public, max-age=3600");
+      res.setHeader("Cache-Control", "public, max-age=300, s-maxage=300");
       res.status(200).send(xml);
     } catch (err: any) {
       console.warn("[sitemap generation error]:", err);
@@ -89,6 +89,7 @@ Sitemap: https://productreviews.review/sitemap.xml
   };
 
   app.get("/sitemap.xml", serveDynamicSitemap);
+  app.get("/sitemap-pages.xml", serveDynamicSitemap);
   app.get("/api/sitemap", serveDynamicSitemap);
 
   // 4. Permanently retire obsolete legacy feed URLs with 410 Gone so Search Console drops them

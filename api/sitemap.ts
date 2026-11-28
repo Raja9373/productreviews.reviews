@@ -4,7 +4,7 @@
  * Guaranteed to run in any Node.js serverless context.
  */
 export default function (req: any, res: any) {
-  const lastmod = "2025-03-01";
+  const lastmod = "2026-11-28";
   const baseUrl = "https://productreviews.review";
 
   const paths = [
@@ -49,6 +49,6 @@ export default function (req: any, res: any) {
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
   res.end(xml);
 }
