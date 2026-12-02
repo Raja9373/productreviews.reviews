@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Allow: /sitemap.xml
+Allow: /sitemap-v2.xml
 Disallow: /api/
 
 User-agent: Mediapartners-Google
@@ -7,6 +9,8 @@ Allow: /
 
 User-agent: Googlebot
 Allow: /
+Allow: /sitemap.xml
+Allow: /sitemap-v2.xml
 Disallow: /api/
 
 User-agent: Google-Extended

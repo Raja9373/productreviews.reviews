@@ -4,7 +4,7 @@
  * Guaranteed to run in any Node.js serverless context.
  */
 export default function (req: any, res: any) {
-  const lastmod = "2026-11-28";
+  const lastmod = "2026-12-02";
   const baseUrl = "https://productreviews.review";
 
   const paths = [
@@ -49,7 +49,9 @@ export default function (req: any, res: any) {
   res.statusCode = 200;
   res.setHeader('Content-Type', 'application/xml; charset=utf-8');
   res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=300');
+  res.setHeader('Last-Modified', 'Wed, 02 Dec 2026 00:00:00 GMT');
+  res.setHeader('ETag', '"sitemap-2026-12-02-v2"');
+  res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800');
   res.setHeader('Content-Length', Buffer.byteLength(xml, 'utf8'));
   if (req.method === 'HEAD') {
     res.end();

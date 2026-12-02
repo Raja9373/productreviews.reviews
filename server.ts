@@ -89,6 +89,7 @@ Sitemap: https://productreviews.review/sitemap.xml
   };
 
   app.get("/sitemap.xml", serveDynamicSitemap);
+  app.get("/sitemap-v2.xml", serveDynamicSitemap);
   app.get("/sitemap-pages.xml", serveDynamicSitemap);
   app.get("/api/sitemap", serveDynamicSitemap);
 
