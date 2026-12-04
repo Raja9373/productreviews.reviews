@@ -2,7 +2,7 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
-import { generateSitemapXml } from "./src/seo/sitemapGenerator";
+import { generateSitemapXml, generateSitemapTxt } from "./src/seo/sitemapGenerator";
 import { exportFaqManifestJson } from "./src/seo/faqData";
 import { getPilotPage, renderPilotHtml, render404Html } from "./src/ssr/pilotRenderer";
 import { contentRepository } from "./src/content/store/contentRepository";
@@ -92,6 +92,12 @@ Sitemap: https://productreviews.review/sitemap.xml
   app.get("/sitemap-v2.xml", serveDynamicSitemap);
   app.get("/sitemap-pages.xml", serveDynamicSitemap);
   app.get("/api/sitemap", serveDynamicSitemap);
+  app.get("/sitemap.txt", (req, res) => {
+    const txt = generateSitemapTxt("https://productreviews.review");
+    res.setHeader("Content-Type", "text/plain; charset=utf-8");
+    res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400");
+    res.status(200).send(txt);
+  });
 
   // 4. Permanently retire obsolete legacy feed URLs with 410 Gone so Search Console drops them
   const serveGoneLegacyFeed = (req: express.Request, res: express.Response) => {

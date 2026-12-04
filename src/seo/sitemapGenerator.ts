@@ -26,7 +26,7 @@ export const STATIC_CANONICAL_ROUTES: Array<{
 
 export function getCanonicalSitemapEntries(baseUrl: string = BASE_SITE_URL): SitemapEntry[] {
   const cleanBase = baseUrl.replace(/\/+$/, "");
-  const defaultLastmod = "2026-12-02";
+  const defaultLastmod = "2026-12-04";
   const entries: SitemapEntry[] = [];
   const seenLocs = new Set<string>();
 
@@ -96,4 +96,10 @@ export function generateSitemapXml(baseUrl: string = BASE_SITE_URL): string {
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${xmlUrls}
 </urlset>`;
+}
+
+export function generateSitemapTxt(baseUrl: string = BASE_SITE_URL): string {
+  return getCanonicalSitemapEntries(baseUrl)
+    .map((entry) => entry.loc)
+    .join("\n") + "\n";
 }
