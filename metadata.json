@@ -1,6 +1,6 @@
 {
   "name": "productreviews.review",
-  "description": "Prepend productreviews.review/ to any link to cut fake reviews, track real lowest Amazon prices, and view independent lab-tested hardware scores.",
+  "description": "Independent AI tools, SaaS, and digital product reviews, side-by-side comparisons, pricing breakdowns, and alternatives directory.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

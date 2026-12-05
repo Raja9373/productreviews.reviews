@@ -1,0 +1,917 @@
+import type { Metadata } from "next";
+import type { ToolCategory } from "@/lib/tools";
+
+export const SITE_URL = "https://productreviews.review";
+
+export const SUPPORTED_LOCALES = ["en", "es", "de", "fr"] as const;
+export const SECONDARY_LOCALES = ["es", "de", "fr"] as const;
+
+export type Locale = (typeof SUPPORTED_LOCALES)[number];
+export type SecondaryLocale = (typeof SECONDARY_LOCALES)[number];
+
+export function isSecondaryLocale(value: string): value is SecondaryLocale {
+  return (SECONDARY_LOCALES as readonly string[]).includes(value);
+}
+
+export function getLocaleFromPath(pathname: string): Locale {
+  const normalized = pathname.trim().toLowerCase();
+  for (const loc of SECONDARY_LOCALES) {
+    if (normalized === `/${loc}` || normalized.startsWith(`/${loc}/`)) {
+      return loc;
+    }
+  }
+  return "en";
+}
+
+export function stripLocaleFromPath(pathname: string): string {
+  const clean = pathname.startsWith("/") ? pathname : `/${pathname}`;
+  for (const loc of SECONDARY_LOCALES) {
+    if (clean === `/${loc}`) return "/";
+    if (clean.startsWith(`/${loc}/`)) {
+      return clean.slice(loc.length + 1) || "/";
+    }
+  }
+  return clean || "/";
+}
+
+export function localizeHref(locale: Locale, basePath: string): string {
+  const normalized = basePath === "/" ? "" : basePath.startsWith("/") ? basePath : `/${basePath}`;
+  if (locale === "en") {
+    return normalized || "/";
+  }
+  return `/${locale}${normalized}`;
+}
+
+export function buildLocalizedPath(targetLocale: Locale, currentPathname: string): string {
+  const basePath = stripLocaleFromPath(currentPathname);
+  return localizeHref(targetLocale, basePath);
+}
+
+export function getHreflangAlternates(
+  basePath: string,
+  currentLocale: Locale = "en"
+): NonNullable<Metadata["alternates"]> {
+  const normalized =
+    basePath === "/" || basePath === ""
+      ? ""
+      : basePath.startsWith("/")
+        ? basePath
+        : `/${basePath}`;
+
+  const canonical =
+    currentLocale === "en"
+      ? `${SITE_URL}${normalized || "/"}`
+      : `${SITE_URL}/${currentLocale}${normalized}`;
+
+  return {
+    canonical,
+    languages: {
+      en: `${SITE_URL}${normalized || "/"}`,
+      es: `${SITE_URL}/es${normalized}`,
+      de: `${SITE_URL}/de${normalized}`,
+      fr: `${SITE_URL}/fr${normalized}`,
+      "x-default": `${SITE_URL}${normalized || "/"}`,
+    },
+  };
+}
+
+export interface UITranslations {
+  localeCode: Locale;
+  languageName: string;
+  ogLocale: string;
+  nav: {
+    home: string;
+    categories: string;
+    compare: string;
+    alternatives: string;
+  };
+  categories: Record<"All Tools" | ToolCategory, string>;
+  hero: {
+    eyebrow: string;
+    headline: string;
+    subheadline: string;
+    searchPlaceholder: string;
+    trendingLabel: string;
+    toolMatchedSingular: string;
+    toolMatchedPlural: string;
+    noResultsPrefix: string;
+    reviewsCountLabel: string;
+    categoriesCountLabel: string;
+    comparisonsCountLabel: string;
+  };
+  directory: {
+    eyebrow: string;
+    heading: string;
+    showingPrefix: string;
+    toolWordSingular: string;
+    toolWordPlural: string;
+    readReview: string;
+    alternatives: string;
+  };
+  home: {
+    comparisonsEyebrow: string;
+    comparisonsHeading: string;
+    browseAllComparisonsPrefix: string;
+    comparisonsWord: string;
+    comparePricingFeatures: string;
+    alternativesEyebrow: string;
+    alternativesHeading: string;
+    allAlternativesGuides: string;
+    alternativesSuffix: string;
+    curatedRivalsLabel: string;
+    advertisement: string;
+  };
+  review: {
+    reviewSuffix: string;
+    editorialScore: string;
+    verifiedBenchmarks: string;
+    editorialVerdictBestFor: string;
+    visitOfficialWebsite: string;
+    viewTopAlternativesPrefix: string;
+    inDepthEvaluation: string;
+    handsOnHeading: string;
+    prosAndCons: string;
+    whatWeLike: string;
+    tradeOffs: string;
+    coreCapabilities: string;
+    keyFeaturesPrefix: string;
+    subscriptionTiers: string;
+    pricingPlansSuffix: string;
+    modelLabel: string;
+    startsAtLabel: string;
+    buyerQuestions: string;
+    faqHeadingSuffix: string;
+    quickSpecs: string;
+    atAGlanceSuffix: string;
+    categoryLabel: string;
+    pricingModelLabel: string;
+    startingPriceLabel: string;
+    editorialRatingLabel: string;
+    compareOptions: string;
+    comparisonsAndRivalsSuffix: string;
+    allAlternativesLabel: string;
+    readerFeedback: string;
+    rateLabelPrefix: string;
+    ratePrompt: string;
+    savedRatingPrefix: string;
+    editorialLabel: string;
+    clearLabel: string;
+    clickToSave: string;
+  };
+  compare: {
+    hubEyebrow: string;
+    hubTitle: string;
+    hubSubtitle: string;
+    selectToolA: string;
+    selectToolB: string;
+    compareNow: string;
+    sameToolError: string;
+    matchupsSuffix: string;
+    crossCategoryMatchups: string;
+    viewFullComparison: string;
+    headToHeadEyebrow: string;
+    sideBySideSubtitle: string;
+    editorialWinner: string;
+    overallWinnerEyebrow: string;
+    tieBreakerEyebrow: string;
+    readReviewPrefix: string;
+    specMatrixEyebrow: string;
+    specMatrixHeading: string;
+    criteriaCol: string;
+    categoryRow: string;
+    ratingRow: string;
+    pricingModelRow: string;
+    startingPriceRow: string;
+    bestForRow: string;
+    keyFeaturesRow: string;
+    prosRow: string;
+    consRow: string;
+    costBreakdownEyebrow: string;
+    pricingShowdownPrefix: string;
+    plansSuffix: string;
+    nextStepsEyebrow: string;
+    whichShouldYouPick: string;
+    chooseIfPrefix: string;
+    visitPrefix: string;
+    fullReview: string;
+    relatedComparisons: string;
+    allComparisons: string;
+  };
+  alternatives: {
+    hubEyebrow: string;
+    hubTitle: string;
+    hubSubtitle: string;
+    competitorsWord: string;
+    alternativesToPrefix: string;
+    topRivals: string;
+    viewAlternativesPrefix: string;
+    competitorGuideEyebrow: string;
+    bestPrefix: string;
+    alternativesInYearSuffix: string;
+    baselineTool: string;
+    atAGlanceEyebrow: string;
+    competitorsSummaryPrefix: string;
+    competitorsSummarySuffix: string;
+    rankCol: string;
+    alternativeCol: string;
+    ratingCol: string;
+    pricingCol: string;
+    startingCol: string;
+    bestForCol: string;
+    headToHeadCol: string;
+    detailedBreakdownEyebrow: string;
+    rankedPrefix: string;
+    rankedSuffix: string;
+    topAlternativeBadge: string;
+    alternativeBadge: string;
+    bestForLabel: string;
+    compareVsPrefix: string;
+    readFullReview: string;
+    visitWebsite: string;
+    faqEyebrow: string;
+    commonQuestionsPrefix: string;
+  };
+}
+
+const DICTIONARY: Record<Locale, UITranslations> = {
+  en: {
+    localeCode: "en",
+    languageName: "English",
+    ogLocale: "en_US",
+    nav: {
+      home: "Home",
+      categories: "Categories",
+      compare: "Compare",
+      alternatives: "Alternatives",
+    },
+    categories: {
+      "All Tools": "All Tools",
+      "AI Writing": "AI Writing",
+      Video: "Video",
+      Coding: "Coding",
+      Productivity: "Productivity",
+      Marketing: "Marketing",
+    },
+    hero: {
+      eyebrow: "Independent Software Benchmarks · US · UK · CA · EU · AU",
+      headline: "Find, Compare & Choose the Best AI & SaaS Tools",
+      subheadline:
+        "Unbiased hands-on reviews, transparent pricing plan breakdowns, and side-by-side software comparisons built for teams evaluating modern digital workflows.",
+      searchPlaceholder:
+        "Search by tool name, category, or capability (e.g. Claude, Video, SEO)...",
+      trendingLabel: "Trending:",
+      toolMatchedSingular: "tool matched",
+      toolMatchedPlural: "tools matched",
+      noResultsPrefix: "No matching software found for",
+      reviewsCountLabel: "In-Depth Reviews",
+      categoriesCountLabel: "Software Categories",
+      comparisonsCountLabel: "Verified Comparisons",
+    },
+    directory: {
+      eyebrow: "Software Directory",
+      heading: "Reviewed AI & SaaS Platforms",
+      showingPrefix: "Showing",
+      toolWordSingular: "tool",
+      toolWordPlural: "tools",
+      readReview: "Read Review",
+      alternatives: "Alternatives",
+    },
+    home: {
+      comparisonsEyebrow: "Side-by-Side Analysis",
+      comparisonsHeading: "Popular Head-to-Head Comparisons",
+      browseAllComparisonsPrefix: "Browse all",
+      comparisonsWord: "comparisons",
+      comparePricingFeatures: "Compare pricing & features",
+      alternativesEyebrow: "Competitor Directories",
+      alternativesHeading: "Browse Top Tool Alternatives",
+      allAlternativesGuides: "All alternatives guides",
+      alternativesSuffix: "Alternatives",
+      curatedRivalsLabel: "curated rivals",
+      advertisement: "Advertisement · Responsive Display Unit",
+    },
+    review: {
+      reviewSuffix: "Review",
+      editorialScore: "Editorial Score",
+      verifiedBenchmarks: "verified benchmarks",
+      editorialVerdictBestFor: "Editorial Verdict · Best For",
+      visitOfficialWebsite: "Visit Official Website",
+      viewTopAlternativesPrefix: "View Top",
+      inDepthEvaluation: "In-Depth Evaluation",
+      handsOnHeading: "Hands-On Review & Workflow Assessment",
+      prosAndCons: "Pros & Cons",
+      whatWeLike: "What We Like (Pros)",
+      tradeOffs: "Trade-Offs (Cons)",
+      coreCapabilities: "Core Capabilities",
+      keyFeaturesPrefix: "Key Features Included in",
+      subscriptionTiers: "Subscription Tiers",
+      pricingPlansSuffix: "Pricing Plans",
+      modelLabel: "Model",
+      startsAtLabel: "Starts at",
+      buyerQuestions: "Buyer Questions",
+      faqHeadingSuffix: "Frequently Asked Questions",
+      quickSpecs: "Quick Specs",
+      atAGlanceSuffix: "At a Glance",
+      categoryLabel: "Category",
+      pricingModelLabel: "Pricing Model",
+      startingPriceLabel: "Starting Price",
+      editorialRatingLabel: "Editorial Rating",
+      compareOptions: "Compare Options",
+      comparisonsAndRivalsSuffix: "Comparisons & Rivals",
+      allAlternativesLabel: "All alternatives",
+      readerFeedback: "Reader Feedback",
+      rateLabelPrefix: "Rate",
+      ratePrompt: "Have you used this tool in production? Submit your score from 1 to 10.",
+      savedRatingPrefix: "Saved your",
+      editorialLabel: "Editorial",
+      clearLabel: "Clear",
+      clickToSave: "Click any score to save locally.",
+    },
+    compare: {
+      hubEyebrow: "Side-by-Side Comparison Engine",
+      hubTitle: "Compare AI & SaaS Tools Head-to-Head",
+      hubSubtitle:
+        "Select any two platforms below to inspect pricing plans, editorial scores, feature coverage, and trade-offs side by side.",
+      selectToolA: "Select Tool A",
+      selectToolB: "Select Tool B",
+      compareNow: "Compare Now",
+      sameToolError: "Please choose two different tools to generate a side-by-side comparison.",
+      matchupsSuffix: "Matchups",
+      crossCategoryMatchups: "Popular Cross-Category Matchups",
+      viewFullComparison: "View full comparison",
+      headToHeadEyebrow: "Head-to-Head Comparison",
+      sideBySideSubtitle:
+        "Side-by-side breakdown of pricing plans, editorial scores, core capabilities, pros, cons, and best-fit use cases.",
+      editorialWinner: "Editorial Winner",
+      overallWinnerEyebrow: "Overall Editorial Winner",
+      tieBreakerEyebrow: "Editorial Verdict · Tie-Breaker",
+      readReviewPrefix: "Read review",
+      specMatrixEyebrow: "Specification Matrix",
+      specMatrixHeading: "Side-by-Side Feature, Pricing & Verdict Table",
+      criteriaCol: "Criteria",
+      categoryRow: "Category",
+      ratingRow: "Editorial Rating",
+      pricingModelRow: "Pricing Model",
+      startingPriceRow: "Starting Price",
+      bestForRow: "Best For",
+      keyFeaturesRow: "Key Features",
+      prosRow: "Pros",
+      consRow: "Cons",
+      costBreakdownEyebrow: "Cost Breakdown",
+      pricingShowdownPrefix: "Pricing Tiers Showdown",
+      plansSuffix: "Plans",
+      nextStepsEyebrow: "Next Steps",
+      whichShouldYouPick: "Which Platform Should You Pick?",
+      chooseIfPrefix: "Choose",
+      visitPrefix: "Visit",
+      fullReview: "Full Review",
+      relatedComparisons: "Related Head-to-Head Comparisons",
+      allComparisons: "All comparisons",
+    },
+    alternatives: {
+      hubEyebrow: "Competitor Directory",
+      hubTitle: "AI & SaaS Tool Alternatives Directory",
+      hubSubtitle:
+        "Evaluating lower-cost plans, higher usage caps, or specialized workflow features? Browse ranked free and paid competitors for every reviewed platform.",
+      competitorsWord: "Competitors",
+      alternativesToPrefix: "Alternatives to",
+      topRivals: "Top Rivals",
+      viewAlternativesPrefix: "View alternatives",
+      competitorGuideEyebrow: "Competitor Guide",
+      bestPrefix: "Best",
+      alternativesInYearSuffix: "Alternatives in 2026",
+      baselineTool: "Baseline Tool",
+      atAGlanceEyebrow: "At-a-Glance Comparison",
+      competitorsSummaryPrefix: "Top",
+      competitorsSummarySuffix: "Competitors Summary",
+      rankCol: "Rank",
+      alternativeCol: "Alternative",
+      ratingCol: "Rating",
+      pricingCol: "Pricing",
+      startingCol: "Starting",
+      bestForCol: "Best For",
+      headToHeadCol: "Head-to-Head",
+      detailedBreakdownEyebrow: "Detailed Breakdown",
+      rankedPrefix: "Ranked",
+      rankedSuffix: "Alternatives",
+      topAlternativeBadge: "Top Alternative",
+      alternativeBadge: "Alternative",
+      bestForLabel: "Best For",
+      compareVsPrefix: "Compare vs",
+      readFullReview: "Read Full Review",
+      visitWebsite: "Visit Website",
+      faqEyebrow: "FAQ",
+      commonQuestionsPrefix: "Common Questions About",
+    },
+  },
+  es: {
+    localeCode: "es",
+    languageName: "Español",
+    ogLocale: "es_ES",
+    nav: {
+      home: "Inicio",
+      categories: "Categorías",
+      compare: "Comparar",
+      alternatives: "Alternativas",
+    },
+    categories: {
+      "All Tools": "Todas",
+      "AI Writing": "Escritura IA",
+      Video: "Video",
+      Coding: "Programación",
+      Productivity: "Productividad",
+      Marketing: "Marketing",
+    },
+    hero: {
+      eyebrow: "Análisis Independientes de Software · Edición en Español",
+      headline: "Encuentra, Compara y Elige las Mejores Herramientas de IA y SaaS",
+      subheadline:
+        "Reseñas imparciales, desglose transparente de precios y comparativas cara a cara para equipos que evalúan flujos de trabajo digitales.",
+      searchPlaceholder:
+        "Buscar por herramienta, categoría o función (ej. Claude, Video, SEO)...",
+      trendingLabel: "Tendencias:",
+      toolMatchedSingular: "herramienta encontrada",
+      toolMatchedPlural: "herramientas encontradas",
+      noResultsPrefix: "No se encontraron resultados para",
+      reviewsCountLabel: "Reseñas Detalladas",
+      categoriesCountLabel: "Categorías SaaS",
+      comparisonsCountLabel: "Comparativas Verificadas",
+    },
+    directory: {
+      eyebrow: "Directorio de Software",
+      heading: "Plataformas de IA y SaaS Analizadas",
+      showingPrefix: "Mostrando",
+      toolWordSingular: "herramienta",
+      toolWordPlural: "herramientas",
+      readReview: "Leer Reseña",
+      alternatives: "Alternativas",
+    },
+    home: {
+      comparisonsEyebrow: "Análisis Cara a Cara",
+      comparisonsHeading: "Comparativas Populares",
+      browseAllComparisonsPrefix: "Ver las",
+      comparisonsWord: "comparativas",
+      comparePricingFeatures: "Comparar precios y funciones",
+      alternativesEyebrow: "Directorio de Competidores",
+      alternativesHeading: "Explorar Mejores Alternativas",
+      allAlternativesGuides: "Todas las guías de alternativas",
+      alternativesSuffix: "Alternativas",
+      curatedRivalsLabel: "competidores seleccionados",
+      advertisement: "Publicidad · Espacio Reservado",
+    },
+    review: {
+      reviewSuffix: "Reseña",
+      editorialScore: "Puntuación Editorial",
+      verifiedBenchmarks: "pruebas verificadas",
+      editorialVerdictBestFor: "Veredicto Editorial · Ideal Para",
+      visitOfficialWebsite: "Visitar Sitio Oficial",
+      viewTopAlternativesPrefix: "Ver Mejores Alternativas a",
+      inDepthEvaluation: "Evaluación en Profundidad",
+      handsOnHeading: "Análisis Práctico y Flujo de Trabajo",
+      prosAndCons: "Ventajas y Desventajas",
+      whatWeLike: "Puntos Fuertes (Pros)",
+      tradeOffs: "Limitaciones (Contras)",
+      coreCapabilities: "Capacidades Clave",
+      keyFeaturesPrefix: "Funciones Principales de",
+      subscriptionTiers: "Planes de Suscripción",
+      pricingPlansSuffix: "Planes y Precios",
+      modelLabel: "Modelo",
+      startsAtLabel: "Desde",
+      buyerQuestions: "Preguntas Frecuentes",
+      faqHeadingSuffix: "Preguntas Frecuentes",
+      quickSpecs: "Ficha Técnica",
+      atAGlanceSuffix: "Resumen Rápido",
+      categoryLabel: "Categoría",
+      pricingModelLabel: "Modelo de Precio",
+      startingPriceLabel: "Precio Inicial",
+      editorialRatingLabel: "Nota Editorial",
+      compareOptions: "Comparar Opciones",
+      comparisonsAndRivalsSuffix: "Comparativas y Rivales",
+      allAlternativesLabel: "Todas las alternativas",
+      readerFeedback: "Opinión de Lectores",
+      rateLabelPrefix: "Valorar",
+      ratePrompt: "¿Has probado esta herramienta? Envía tu puntuación del 1 al 10.",
+      savedRatingPrefix: "Tu nota guardada:",
+      editorialLabel: "Editorial",
+      clearLabel: "Borrar",
+      clickToSave: "Haz clic en una puntuación para guardarla.",
+    },
+    compare: {
+      hubEyebrow: "Motor de Comparación",
+      hubTitle: "Compara Herramientas de IA y SaaS Cara a Cara",
+      hubSubtitle:
+        "Selecciona dos plataformas para analizar planes de precios, puntuaciones editoriales, funciones clave y ventajas lado a lado.",
+      selectToolA: "Elegir Herramienta A",
+      selectToolB: "Elegir Herramienta B",
+      compareNow: "Comparar Ahora",
+      sameToolError: "Elige dos herramientas diferentes para generar la comparativa.",
+      matchupsSuffix: "Comparativas",
+      crossCategoryMatchups: "Comparativas Entre Categorías",
+      viewFullComparison: "Ver comparativa completa",
+      headToHeadEyebrow: "Comparativa Directa",
+      sideBySideSubtitle:
+        "Análisis comparativo de precios, puntuación editorial, funciones principales, pros, contras y casos de uso recomendados.",
+      editorialWinner: "Ganador Editorial",
+      overallWinnerEyebrow: "Ganador Editorial General",
+      tieBreakerEyebrow: "Empate Editorial · Criterio de Elección",
+      readReviewPrefix: "Leer reseña",
+      specMatrixEyebrow: "Tabla de Especificaciones",
+      specMatrixHeading: "Comparativa de Funciones, Precios y Veredicto",
+      criteriaCol: "Criterio",
+      categoryRow: "Categoría",
+      ratingRow: "Puntuación Editorial",
+      pricingModelRow: "Modelo de Precio",
+      startingPriceRow: "Precio Inicial",
+      bestForRow: "Ideal Para",
+      keyFeaturesRow: "Funciones Clave",
+      prosRow: "Ventajas (Pros)",
+      consRow: "Desventajas (Contras)",
+      costBreakdownEyebrow: "Desglose de Costes",
+      pricingShowdownPrefix: "Comparativa de Planes y Precios",
+      plansSuffix: "Planes",
+      nextStepsEyebrow: "Siguiente Paso",
+      whichShouldYouPick: "¿Qué Plataforma Deberías Elegir?",
+      chooseIfPrefix: "Elige",
+      visitPrefix: "Visitar",
+      fullReview: "Reseña Completa",
+      relatedComparisons: "Comparativas Relacionadas",
+      allComparisons: "Todas las comparativas",
+    },
+    alternatives: {
+      hubEyebrow: "Directorio de Competidores",
+      hubTitle: "Alternativas a Herramientas de IA y SaaS",
+      hubSubtitle:
+        "¿Buscas planes más económicos, mayores límites de uso o funciones especializadas? Explora competidores gratuitos y de pago ordenados por categoría.",
+      competitorsWord: "Competidores",
+      alternativesToPrefix: "Alternativas a",
+      topRivals: "Principales Rivales",
+      viewAlternativesPrefix: "Ver alternativas",
+      competitorGuideEyebrow: "Guía de Competidores",
+      bestPrefix: "Mejores Alternativas a",
+      alternativesInYearSuffix: "en 2026",
+      baselineTool: "Herramienta Base",
+      atAGlanceEyebrow: "Resumen Comparativo",
+      competitorsSummaryPrefix: "Resumen de Competidores de",
+      competitorsSummarySuffix: "",
+      rankCol: "Puesto",
+      alternativeCol: "Alternativa",
+      ratingCol: "Puntuación",
+      pricingCol: "Modelo",
+      startingCol: "Desde",
+      bestForCol: "Ideal Para",
+      headToHeadCol: "Cara a Cara",
+      detailedBreakdownEyebrow: "Análisis Detallado",
+      rankedPrefix: "Mejores Alternativas a",
+      rankedSuffix: "",
+      topAlternativeBadge: "Mejor Alternativa",
+      alternativeBadge: "Alternativa",
+      bestForLabel: "Ideal Para",
+      compareVsPrefix: "Comparar vs",
+      readFullReview: "Leer Reseña Completa",
+      visitWebsite: "Visitar Sitio Web",
+      faqEyebrow: "Preguntas Frecuentes",
+      commonQuestionsPrefix: "Dudas Frecuentes sobre Alternativas a",
+    },
+  },
+  de: {
+    localeCode: "de",
+    languageName: "Deutsch",
+    ogLocale: "de_DE",
+    nav: {
+      home: "Startseite",
+      categories: "Kategorien",
+      compare: "Vergleichen",
+      alternatives: "Alternativen",
+    },
+    categories: {
+      "All Tools": "Alle Tools",
+      "AI Writing": "KI-Texten",
+      Video: "Video",
+      Coding: "Programmierung",
+      Productivity: "Produktivität",
+      Marketing: "Marketing",
+    },
+    hero: {
+      eyebrow: "Unabhängige Software-Benchmarks · Deutsche Ausgabe",
+      headline: "Die besten KI- & SaaS-Tools finden, vergleichen & auswählen",
+      subheadline:
+        "Objektive Praxistests, transparente Tarifvergleiche und direkte Gegenüberstellungen für professionelle digitale Workflows.",
+      searchPlaceholder:
+        "Nach Tool, Kategorie oder Funktion suchen (z. B. Claude, Video, SEO)...",
+      trendingLabel: "Beliebt:",
+      toolMatchedSingular: "Tool gefunden",
+      toolMatchedPlural: "Tools gefunden",
+      noResultsPrefix: "Keine passenden Tools gefunden für",
+      reviewsCountLabel: "Detaillierte Tests",
+      categoriesCountLabel: "Software-Kategorien",
+      comparisonsCountLabel: "Geprüfte Vergleiche",
+    },
+    directory: {
+      eyebrow: "Software-Verzeichnis",
+      heading: "Geprüfte KI- & SaaS-Plattformen",
+      showingPrefix: "Angezeigt:",
+      toolWordSingular: "Tool",
+      toolWordPlural: "Tools",
+      readReview: "Testbericht lesen",
+      alternatives: "Alternativen",
+    },
+    home: {
+      comparisonsEyebrow: "Direktvergleich",
+      comparisonsHeading: "Beliebte Kopf-an-Kopf-Vergleiche",
+      browseAllComparisonsPrefix: "Alle",
+      comparisonsWord: "Vergleiche ansehen",
+      comparePricingFeatures: "Preise & Funktionen vergleichen",
+      alternativesEyebrow: "Wettbewerber-Verzeichnis",
+      alternativesHeading: "Top Tool-Alternativen entdecken",
+      allAlternativesGuides: "Alle Alternativen-Guides",
+      alternativesSuffix: "Alternativen",
+      curatedRivalsLabel: "geprüfte Alternativen",
+      advertisement: "Anzeige · Reservierter Werbeplatz",
+    },
+    review: {
+      reviewSuffix: "Testbericht",
+      editorialScore: "Redaktions-Wertung",
+      verifiedBenchmarks: "geprüfte Kriterien",
+      editorialVerdictBestFor: "Redaktions-Fazit · Ideal für",
+      visitOfficialWebsite: "Offizielle Website besuchen",
+      viewTopAlternativesPrefix: "Top Alternativen zu",
+      inDepthEvaluation: "Ausführliche Bewertung",
+      handsOnHeading: "Praxistest & Workflow-Analyse",
+      prosAndCons: "Stärken & Schwächen",
+      whatWeLike: "Vorteile (Pros)",
+      tradeOffs: "Nachteile (Cons)",
+      coreCapabilities: "Kernfunktionen",
+      keyFeaturesPrefix: "Wichtigste Funktionen von",
+      subscriptionTiers: "Tarifstufen",
+      pricingPlansSuffix: "Preise & Tarife",
+      modelLabel: "Modell",
+      startsAtLabel: "Ab",
+      buyerQuestions: "Häufige Fragen",
+      faqHeadingSuffix: "Häufig gestellte Fragen",
+      quickSpecs: "Kurzübersicht",
+      atAGlanceSuffix: "im Überblick",
+      categoryLabel: "Kategorie",
+      pricingModelLabel: "Preismodell",
+      startingPriceLabel: "Einstiegspreis",
+      editorialRatingLabel: "Redaktionsnote",
+      compareOptions: "Optionen vergleichen",
+      comparisonsAndRivalsSuffix: "Vergleiche & Konkurrenten",
+      allAlternativesLabel: "Alle Alternativen",
+      readerFeedback: "Leser-Feedback",
+      rateLabelPrefix: "Bewerten:",
+      ratePrompt: "Nutzen Sie dieses Tool im Alltag? Vergeben Sie 1 bis 10 Punkte.",
+      savedRatingPrefix: "Gespeicherte Bewertung:",
+      editorialLabel: "Redaktion",
+      clearLabel: "Zurücksetzen",
+      clickToSave: "Zum lokalen Speichern Wertung anklicken.",
+    },
+    compare: {
+      hubEyebrow: "Direktvergleich-Engine",
+      hubTitle: "KI- & SaaS-Tools direkt miteinander vergleichen",
+      hubSubtitle:
+        "Wählen Sie zwei Plattformen aus, um Tarife, Redaktionswertungen, Funktionen und Vor-/Nachteile direkt gegenüberzustellen.",
+      selectToolA: "Tool A wählen",
+      selectToolB: "Tool B wählen",
+      compareNow: "Jetzt vergleichen",
+      sameToolError: "Bitte wählen Sie zwei unterschiedliche Tools für den Vergleich.",
+      matchupsSuffix: "Vergleiche",
+      crossCategoryMatchups: "Beliebte Kategorie-übergreifende Vergleiche",
+      viewFullComparison: "Vollständigen Vergleich öffnen",
+      headToHeadEyebrow: "Kopf-an-Kopf-Vergleich",
+      sideBySideSubtitle:
+        "Direkter Vergleich von Preismodellen, Redaktionswertungen, Kernfunktionen, Stärken, Schwächen und Einsatzbereichen.",
+      editorialWinner: "Testsieger",
+      overallWinnerEyebrow: "Gesamtsieger der Redaktion",
+      tieBreakerEyebrow: "Gleichstand · Entscheidungshilfe",
+      readReviewPrefix: "Testbericht lesen",
+      specMatrixEyebrow: "Vergleichsmatrix",
+      specMatrixHeading: "Funktionen, Preise & Fazit im Direktvergleich",
+      criteriaCol: "Kriterium",
+      categoryRow: "Kategorie",
+      ratingRow: "Redaktionswertung",
+      pricingModelRow: "Preismodell",
+      startingPriceRow: "Einstiegspreis",
+      bestForRow: "Ideal für",
+      keyFeaturesRow: "Kernfunktionen",
+      prosRow: "Vorteile",
+      consRow: "Nachteile",
+      costBreakdownEyebrow: "Tarifvergleich",
+      pricingShowdownPrefix: "Preise & Pläne im Vergleich",
+      plansSuffix: "Tarife",
+      nextStepsEyebrow: "Empfehlung",
+      whichShouldYouPick: "Welche Plattform passt besser?",
+      chooseIfPrefix: "Wählen Sie",
+      visitPrefix: "Zu",
+      fullReview: "Kompletter Test",
+      relatedComparisons: "Ähnliche Direktvergleiche",
+      allComparisons: "Alle Vergleiche",
+    },
+    alternatives: {
+      hubEyebrow: "Wettbewerber-Verzeichnis",
+      hubTitle: "Verzeichnis für KI- & SaaS-Alternativen",
+      hubSubtitle:
+        "Auf der Suche nach günstigeren Tarifen, höheren Nutzungslimits oder spezialisierten Workflows? Entdecken Sie geprüfte Alternativen je Kategorie.",
+      competitorsWord: "Alternativen",
+      alternativesToPrefix: "Alternativen zu",
+      topRivals: "Top-Konkurrenten",
+      viewAlternativesPrefix: "Alternativen ansehen",
+      competitorGuideEyebrow: "Alternativen-Guide",
+      bestPrefix: "Die besten",
+      alternativesInYearSuffix: "Alternativen 2026",
+      baselineTool: "Ausgangs-Tool",
+      atAGlanceEyebrow: "Kurzvergleich",
+      competitorsSummaryPrefix: "Top",
+      competitorsSummarySuffix: "Konkurrenten im Überblick",
+      rankCol: "Rang",
+      alternativeCol: "Alternative",
+      ratingCol: "Wertung",
+      pricingCol: "Modell",
+      startingCol: "Ab",
+      bestForCol: "Ideal für",
+      headToHeadCol: "Direktvergleich",
+      detailedBreakdownEyebrow: "Detailanalyse",
+      rankedPrefix: "Geprüfte",
+      rankedSuffix: "Alternativen",
+      topAlternativeBadge: "Top-Alternative",
+      alternativeBadge: "Alternative",
+      bestForLabel: "Ideal für",
+      compareVsPrefix: "Vergleich mit",
+      readFullReview: "Testbericht lesen",
+      visitWebsite: "Website öffnen",
+      faqEyebrow: "FAQ",
+      commonQuestionsPrefix: "Häufige Fragen zu Alternativen für",
+    },
+  },
+  fr: {
+    localeCode: "fr",
+    languageName: "Français",
+    ogLocale: "fr_FR",
+    nav: {
+      home: "Accueil",
+      categories: "Catégories",
+      compare: "Comparer",
+      alternatives: "Alternatives",
+    },
+    categories: {
+      "All Tools": "Tous les outils",
+      "AI Writing": "Rédaction IA",
+      Video: "Vidéo",
+      Coding: "Développement",
+      Productivity: "Productivité",
+      Marketing: "Marketing",
+    },
+    hero: {
+      eyebrow: "Benchmarks Logiciels Indépendants · Édition Française",
+      headline: "Trouvez, Comparez et Choisissez les Meilleurs Outils IA & SaaS",
+      subheadline:
+        "Tests impartiaux, analyse transparente des tarifs et comparatifs détaillés pour les équipes évaluant les meilleurs logiciels numériques.",
+      searchPlaceholder:
+        "Rechercher par nom, catégorie ou fonction (ex. Claude, Vidéo, SEO)...",
+      trendingLabel: "Tendances :",
+      toolMatchedSingular: "outil trouvé",
+      toolMatchedPlural: "outils trouvés",
+      noResultsPrefix: "Aucun outil correspondant trouvé pour",
+      reviewsCountLabel: "Tests Complets",
+      categoriesCountLabel: "Catégories SaaS",
+      comparisonsCountLabel: "Comparatifs Vérifiés",
+    },
+    directory: {
+      eyebrow: "Annuaire Logiciel",
+      heading: "Plateformes IA & SaaS Évaluées",
+      showingPrefix: "Affichage de",
+      toolWordSingular: "outil",
+      toolWordPlural: "outils",
+      readReview: "Lire le Test",
+      alternatives: "Alternatives",
+    },
+    home: {
+      comparisonsEyebrow: "Analyse Comparative",
+      comparisonsHeading: "Comparatifs Populaires Face-à-Face",
+      browseAllComparisonsPrefix: "Explorer les",
+      comparisonsWord: "comparatifs",
+      comparePricingFeatures: "Comparer tarifs & fonctionnalités",
+      alternativesEyebrow: "Annuaire des Concurrents",
+      alternativesHeading: "Meilleures Alternatives par Outil",
+      allAlternativesGuides: "Tous les guides d'alternatives",
+      alternativesSuffix: "Alternatives",
+      curatedRivalsLabel: "concurrents sélectionnés",
+      advertisement: "Publicité · Emplacement Réservé",
+    },
+    review: {
+      reviewSuffix: "Avis & Test",
+      editorialScore: "Note Éditoriale",
+      verifiedBenchmarks: "critères évalués",
+      editorialVerdictBestFor: "Verdict Éditorial · Idéal Pour",
+      visitOfficialWebsite: "Visiter le Site Officiel",
+      viewTopAlternativesPrefix: "Voir les alternatives à",
+      inDepthEvaluation: "Évaluation Approfondie",
+      handsOnHeading: "Test Pratique & Analyse du Workflow",
+      prosAndCons: "Points Forts & Limites",
+      whatWeLike: "Avantages (Pour)",
+      tradeOffs: "Inconvénients (Contre)",
+      coreCapabilities: "Capacités Clés",
+      keyFeaturesPrefix: "Fonctionnalités Clés de",
+      subscriptionTiers: "Formules d'Abonnement",
+      pricingPlansSuffix: "Tarifs et Formules",
+      modelLabel: "Modèle",
+      startsAtLabel: "À partir de",
+      buyerQuestions: "Questions Fréquentes",
+      faqHeadingSuffix: "Foire aux Questions",
+      quickSpecs: "Fiche Rapide",
+      atAGlanceSuffix: "en un Coup d'Œil",
+      categoryLabel: "Catégorie",
+      pricingModelLabel: "Modèle Tarifaire",
+      startingPriceLabel: "Prix de Départ",
+      editorialRatingLabel: "Note Éditoriale",
+      compareOptions: "Comparer les Options",
+      comparisonsAndRivalsSuffix: "Comparatifs & Concurrents",
+      allAlternativesLabel: "Toutes les alternatives",
+      readerFeedback: "Avis des Lecteurs",
+      rateLabelPrefix: "Noter",
+      ratePrompt: "Vous utilisez cet outil au quotidien ? Attribuez une note sur 10.",
+      savedRatingPrefix: "Note enregistrée :",
+      editorialLabel: "Éditorial",
+      clearLabel: "Effacer",
+      clickToSave: "Cliquez sur une note pour l'enregistrer localement.",
+    },
+    compare: {
+      hubEyebrow: "Moteur de Comparaison",
+      hubTitle: "Comparez les Outils IA & SaaS Côte à Côte",
+      hubSubtitle:
+        "Sélectionnez deux plateformes ci-dessous pour comparer tarifs, notes éditoriales, fonctionnalités clés et points forts.",
+      selectToolA: "Choisir l'Outil A",
+      selectToolB: "Choisir l'Outil B",
+      compareNow: "Comparer Maintenant",
+      sameToolError: "Veuillez sélectionner deux outils différents pour lancer le comparatif.",
+      matchupsSuffix: "Comparatifs",
+      crossCategoryMatchups: "Comparatifs Inter-Catégories Populaires",
+      viewFullComparison: "Voir le comparatif complet",
+      headToHeadEyebrow: "Comparatif Direct",
+      sideBySideSubtitle:
+        "Analyse côte à côte des formules tarifaires, notes éditoriales, fonctionnalités, avantages, limites et cas d'usage.",
+      editorialWinner: "Gagnant Éditorial",
+      overallWinnerEyebrow: "Meilleur Choix Éditorial",
+      tieBreakerEyebrow: "Égalité Éditoriale · Critère de Choix",
+      readReviewPrefix: "Lire le test",
+      specMatrixEyebrow: "Matrice Comparative",
+      specMatrixHeading: "Tableau Comparatif des Fonctionnalités et Tarifs",
+      criteriaCol: "Critère",
+      categoryRow: "Catégorie",
+      ratingRow: "Note Éditoriale",
+      pricingModelRow: "Modèle Tarifaire",
+      startingPriceRow: "Prix de Départ",
+      bestForRow: "Idéal Pour",
+      keyFeaturesRow: "Fonctionnalités Clés",
+      prosRow: "Avantages",
+      consRow: "Inconvénients",
+      costBreakdownEyebrow: "Analyse des Tarifs",
+      pricingShowdownPrefix: "Duel des Formules Tarifaires",
+      plansSuffix: "Formules",
+      nextStepsEyebrow: "Recommandation",
+      whichShouldYouPick: "Quelle Plateforme Choisir ?",
+      chooseIfPrefix: "Choisissez",
+      visitPrefix: "Visiter",
+      fullReview: "Test Complet",
+      relatedComparisons: "Comparatifs Associés",
+      allComparisons: "Tous les comparatifs",
+    },
+    alternatives: {
+      hubEyebrow: "Annuaire des Concurrents",
+      hubTitle: "Annuaire des Alternatives aux Outils IA & SaaS",
+      hubSubtitle:
+        "À la recherche de tarifs plus souples, de quotas étendus ou de fonctionnalités dédiées ? Parcourez les meilleurs concurrents gratuits et payants.",
+      competitorsWord: "Concurrents",
+      alternativesToPrefix: "Alternatives à",
+      topRivals: "Principaux Concurrents",
+      viewAlternativesPrefix: "Voir les alternatives",
+      competitorGuideEyebrow: "Guide des Concurrents",
+      bestPrefix: "Meilleures Alternatives à",
+      alternativesInYearSuffix: "en 2026",
+      baselineTool: "Outil de Référence",
+      atAGlanceEyebrow: "Comparatif Rapide",
+      competitorsSummaryPrefix: "Résumé des Concurrents de",
+      competitorsSummarySuffix: "",
+      rankCol: "Rang",
+      alternativeCol: "Alternative",
+      ratingCol: "Note",
+      pricingCol: "Modèle",
+      startingCol: "Départ",
+      bestForCol: "Idéal Pour",
+      headToHeadCol: "Duel Direct",
+      detailedBreakdownEyebrow: "Analyse Détaillée",
+      rankedPrefix: "Meilleures Alternatives à",
+      rankedSuffix: "",
+      topAlternativeBadge: "Meilleure Alternative",
+      alternativeBadge: "Alternative",
+      bestForLabel: "Idéal Pour",
+      compareVsPrefix: "Comparer vs",
+      readFullReview: "Lire le Test Complet",
+      visitWebsite: "Visiter le Site",
+      faqEyebrow: "FAQ",
+      commonQuestionsPrefix: "Questions Fréquentes sur les Alternatives à",
+    },
+  },
+};
+
+export function getTranslations(locale: Locale): UITranslations {
+  return DICTIONARY[locale] ?? DICTIONARY.en;
+}

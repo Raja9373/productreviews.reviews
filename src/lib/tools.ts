@@ -1,0 +1,303 @@
+import rawTools from "@/data/tools.json";
+
+export type ToolCategory =
+  | "AI Writing"
+  | "Video"
+  | "Coding"
+  | "Productivity"
+  | "Marketing";
+
+export type PricingModel = "Freemium" | "Paid" | "Free Trial";
+
+export interface PricingPlan {
+  planName: string;
+  price: string;
+  features: string[];
+}
+
+export interface ToolFaq {
+  question: string;
+  answer: string;
+}
+
+export interface Tool {
+  id: string;
+  slug: string;
+  name: string;
+  tagline: string;
+  category: ToolCategory;
+  rating: number;
+  pricingModel: PricingModel;
+  startingPrice: string;
+  pricingPlans: PricingPlan[];
+  shortDescription: string;
+  fullReview: string;
+  pros: string[];
+  cons: string[];
+  keyFeatures: string[];
+  bestFor: string;
+  alternatives: string[];
+  faqs: ToolFaq[];
+  affiliateUrl: string;
+  websiteUrl: string;
+}
+
+export interface CategorySummary {
+  name: ToolCategory;
+  slug: string;
+  count: number;
+  topTool: Tool;
+}
+
+export interface ComparisonPair {
+  slug: string;
+  toolA: Tool;
+  toolB: Tool;
+}
+
+const CATEGORY_ORDER: ToolCategory[] = [
+  "AI Writing",
+  "Video",
+  "Coding",
+  "Productivity",
+  "Marketing",
+];
+
+const CATEGORY_SLUGS: Record<ToolCategory, string> = {
+  "AI Writing": "ai-writing",
+  Video: "video",
+  Coding: "coding",
+  Productivity: "productivity",
+  Marketing: "marketing",
+};
+
+const toolsData: Tool[] = rawTools as Tool[];
+
+/**
+ * Return every tool from the master JSON database sorted by editorial rating descending.
+ */
+export function getAllTools(): Tool[] {
+  return [...toolsData].sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
+}
+
+/**
+ * Look up a single tool by its URL slug.
+ */
+export function getToolBySlug(slug: string): Tool | undefined {
+  const normalized = slug.trim().toLowerCase();
+  return toolsData.find((tool) => tool.slug.toLowerCase() === normalized);
+}
+
+/**
+ * Filter tools by exact category name or URL-friendly category slug.
+ */
+export function getToolsByCategory(categoryOrSlug: string): Tool[] {
+  const normalized = categoryOrSlug.trim().toLowerCase();
+  return getAllTools().filter(
+    (tool) =>
+      tool.category.toLowerCase() === normalized ||
+      getCategorySlug(tool.category) === normalized
+  );
+}
+
+/**
+ * Convert a ToolCategory label into a clean URL slug.
+ */
+export function getCategorySlug(category: ToolCategory): string {
+  return CATEGORY_SLUGS[category];
+}
+
+/**
+ * Resolve a URL category slug back to its canonical ToolCategory label.
+ */
+export function getCategoryFromSlug(slug: string): ToolCategory | undefined {
+  const normalized = slug.trim().toLowerCase();
+  return CATEGORY_ORDER.find(
+    (category) => CATEGORY_SLUGS[category] === normalized
+  );
+}
+
+/**
+ * Return structured metadata for all five directory categories.
+ */
+export function getAllCategories(): CategorySummary[] {
+  return CATEGORY_ORDER.map((category) => {
+    const matching = getToolsByCategory(category);
+    return {
+      name: category,
+      slug: getCategorySlug(category),
+      count: matching.length,
+      topTool: matching[0],
+    };
+  }).filter((entry) => Boolean(entry.topTool));
+}
+
+export interface AlternativesResult {
+  tool: Tool;
+  alternatives: Tool[];
+}
+
+/**
+ * Resolve curated competing alternatives for a given tool slug.
+ */
+export function getAlternativeTools(slug: string): Tool[] {
+  const current = getToolBySlug(slug);
+  if (!current) return [];
+
+  const directMatches = current.alternatives
+    .map((altSlug) => getToolBySlug(altSlug))
+    .filter((item): item is Tool => Boolean(item && item.slug !== current.slug));
+
+  if (directMatches.length > 0) {
+    return directMatches;
+  }
+
+  return getToolsByCategory(current.category).filter(
+    (item) => item.slug !== current.slug
+  );
+}
+
+/**
+ * Return the target tool and an ordered list of alternatives:
+ * first resolving `tool.alternatives`, then filling remaining slots with
+ * top-rated tools from the same category (excluding the target tool).
+ */
+export function getAlternativesForTool(slug: string): AlternativesResult | null {
+  const tool = getToolBySlug(slug);
+  if (!tool) return null;
+
+  const seen = new Set<string>([tool.slug]);
+  const ordered: Tool[] = [];
+
+  for (const altSlug of tool.alternatives) {
+    const alt = getToolBySlug(altSlug);
+    if (alt && !seen.has(alt.slug)) {
+      seen.add(alt.slug);
+      ordered.push(alt);
+    }
+  }
+
+  const sameCategory = getToolsByCategory(tool.category);
+  for (const candidate of sameCategory) {
+    if (!seen.has(candidate.slug)) {
+      seen.add(candidate.slug);
+      ordered.push(candidate);
+    }
+  }
+
+  return {
+    tool,
+    alternatives: ordered,
+  };
+}
+
+/**
+ * Build a canonical, alphabetically sorted comparison slug for two tool slugs.
+ */
+export function getComparisonSlug(slugA: string, slugB: string): string {
+  const [first, second] = [slugA.trim().toLowerCase(), slugB.trim().toLowerCase()].sort();
+  return `${first}-vs-${second}`;
+}
+
+const POPULAR_CROSS_CATEGORY_PAIRS: ReadonlyArray<[string, string]> = [
+  ["chatgpt", "cursor"],
+  ["claude-ai", "cursor"],
+  ["chatgpt", "jasper"],
+  ["midjourney", "synthesia"],
+  ["chatgpt", "surfer-seo"],
+  ["perplexity-ai", "surfer-seo"],
+  ["claude-ai", "notion-ai"],
+  ["midjourney", "claude-ai"],
+];
+
+/**
+ * Generate deduplicated comparison pairs across same-category tools, curated alternatives,
+ * and popular cross-category matchups.
+ */
+export function getAllComparisonPairs(): ComparisonPair[] {
+  const seen = new Set<string>();
+  const pairs: ComparisonPair[] = [];
+  const allTools = getAllTools();
+
+  const registerPair = (slugA: string, slugB: string) => {
+    const tool1 = getToolBySlug(slugA);
+    const tool2 = getToolBySlug(slugB);
+    if (!tool1 || !tool2 || tool1.slug === tool2.slug) return;
+
+    const [firstSlug, secondSlug] = [tool1.slug, tool2.slug].sort();
+    const canonicalSlug = `${firstSlug}-vs-${secondSlug}`;
+
+    if (seen.has(canonicalSlug)) return;
+    seen.add(canonicalSlug);
+
+    const toolA = getToolBySlug(firstSlug);
+    const toolB = getToolBySlug(secondSlug);
+    if (toolA && toolB) {
+      pairs.push({
+        slug: canonicalSlug,
+        toolA,
+        toolB,
+      });
+    }
+  };
+
+  // 1. Curated alternatives matchups
+  for (const tool of allTools) {
+    for (const altSlug of tool.alternatives) {
+      registerPair(tool.slug, altSlug);
+    }
+  }
+
+  // 2. All same-category matchups
+  for (let i = 0; i < allTools.length; i++) {
+    for (let j = i + 1; j < allTools.length; j++) {
+      if (allTools[i].category === allTools[j].category) {
+        registerPair(allTools[i].slug, allTools[j].slug);
+      }
+    }
+  }
+
+  // 3. Popular cross-category matchups
+  for (const [slugA, slugB] of POPULAR_CROSS_CATEGORY_PAIRS) {
+    registerPair(slugA, slugB);
+  }
+
+  return pairs;
+}
+
+/**
+ * Parse a `<tool1>-vs-<tool2>` slug into `{ tool1, tool2 }` preserving URL order,
+ * or return `null` if invalid or identical.
+ */
+export function parseComparisonSlug(
+  slug: string
+): { tool1: Tool; tool2: Tool } | null {
+  const normalized = slug.trim().toLowerCase();
+  const parts = normalized.split("-vs-");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) {
+    return null;
+  }
+
+  const tool1 = getToolBySlug(parts[0]);
+  const tool2 = getToolBySlug(parts[1]);
+
+  if (!tool1 || !tool2 || tool1.slug === tool2.slug) {
+    return null;
+  }
+
+  return { tool1, tool2 };
+}
+
+/**
+ * Look up a comparison pair by its `<toolA>-vs-<toolB>` slug (order-insensitive fallback supported).
+ */
+export function getComparisonBySlug(comparisonSlug: string): ComparisonPair | undefined {
+  const parsed = parseComparisonSlug(comparisonSlug);
+  if (!parsed) return undefined;
+
+  return {
+    slug: getComparisonSlug(parsed.tool1.slug, parsed.tool2.slug),
+    toolA: parsed.tool1,
+    toolB: parsed.tool2,
+  };
+}
