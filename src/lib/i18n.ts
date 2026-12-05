@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ToolCategory } from "@/lib/tools";
+import type { BestCategorySlug, ToolCategory } from "@/lib/tools";
 
 export const SITE_URL = "https://productreviews.review";
 
@@ -81,9 +81,55 @@ export interface UITranslations {
   ogLocale: string;
   nav: {
     home: string;
+    bestAiTools: string;
     categories: string;
     compare: string;
     alternatives: string;
+  };
+  langBanner: {
+    message: string;
+    switchNow: string;
+    dismissLabel: string;
+  };
+  best: {
+    freeAiToolsLabel: string;
+    eyebrow: string;
+    titlePrefix: string;
+    titleMiddle: string;
+    titleSuffix: string;
+    freeTitle: string;
+    subtitlePrefix: string;
+    subtitleSuffix: string;
+    quickTableEyebrow: string;
+    quickTableHeading: string;
+    leaderboardEyebrow: string;
+    leaderboardHeading: string;
+    rankCol: string;
+    toolCol: string;
+    ratingCol: string;
+    pricingModelCol: string;
+    startingPriceCol: string;
+    bestForCol: string;
+    actionsCol: string;
+    topPickBadge: string;
+    rankBadgePrefix: string;
+    readReview: string;
+    compareVsPrefix: string;
+    visitOfficial: string;
+    faqEyebrow: string;
+    faqHeading: string;
+    otherGuidesEyebrow: string;
+    otherGuidesHeading: string;
+    toolsRankedWord: string;
+  };
+  embedBadge: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    previewLabel: string;
+    verifiedOnLabel: string;
+    copyButton: string;
+    copiedButton: string;
+    helperNote: string;
   };
   categories: Record<"All Tools" | ToolCategory, string>;
   hero: {
@@ -241,9 +287,58 @@ const DICTIONARY: Record<Locale, UITranslations> = {
     ogLocale: "en_US",
     nav: {
       home: "Home",
+      bestAiTools: "Best AI Tools",
       categories: "Categories",
       compare: "Compare",
       alternatives: "Alternatives",
+    },
+    langBanner: {
+      message: "This page is available in English",
+      switchNow: "Switch now",
+      dismissLabel: "Dismiss language suggestion",
+    },
+    best: {
+      freeAiToolsLabel: "Free AI Tools",
+      eyebrow: "2026 Editorial Rankings",
+      titlePrefix: "Best",
+      titleMiddle: "AI Tools in 2026",
+      titleSuffix: "Ranked & Compared",
+      freeTitle: "Best Free AI Tools in 2026 — Ranked & Compared",
+      subtitlePrefix: "Hands-on tested and ranked by editorial score across",
+      subtitleSuffix:
+        "verified platforms — comparing starting prices, free plans, pros, cons, and best-fit workflows.",
+      quickTableEyebrow: "At-a-Glance Comparison",
+      quickTableHeading: "Quick Comparison Table",
+      leaderboardEyebrow: "Full Editorial Rankings",
+      leaderboardHeading: "Ranked Leaderboard",
+      rankCol: "Rank",
+      toolCol: "Platform",
+      ratingCol: "Rating",
+      pricingModelCol: "Pricing Model",
+      startingPriceCol: "Starting Price",
+      bestForCol: "Best For",
+      actionsCol: "Review & Compare",
+      topPickBadge: "Editor's #1 Pick",
+      rankBadgePrefix: "Ranked",
+      readReview: "Read Review",
+      compareVsPrefix: "Compare vs",
+      visitOfficial: "Visit Site",
+      faqEyebrow: "Buyer Guide FAQ",
+      faqHeading: "Frequently Asked Questions",
+      otherGuidesEyebrow: "Explore More Rankings",
+      otherGuidesHeading: "More 2026 Best AI Tools Guides",
+      toolsRankedWord: "tools ranked",
+    },
+    embedBadge: {
+      sectionTitle: "For Tool Founders: Embed Verified Rating Badge",
+      sectionSubtitle:
+        "Showcase your independent 2026 editorial rating on your homepage, pricing page, or press kit.",
+      previewLabel: "Live Badge Preview",
+      verifiedOnLabel: "Verified on ProductReviews.review — 2026",
+      copyButton: "Copy Embed Code",
+      copiedButton: "Copied!",
+      helperNote:
+        "Paste this lightweight HTML snippet anywhere on your site. Zero external scripts or layout shift.",
     },
     categories: {
       "All Tools": "All Tools",
@@ -413,9 +508,58 @@ const DICTIONARY: Record<Locale, UITranslations> = {
     ogLocale: "es_ES",
     nav: {
       home: "Inicio",
+      bestAiTools: "Mejores IA",
       categories: "Categorías",
       compare: "Comparar",
       alternatives: "Alternativas",
+    },
+    langBanner: {
+      message: "Esta página está disponible en Español",
+      switchNow: "Cambiar ahora",
+      dismissLabel: "Cerrar sugerencia de idioma",
+    },
+    best: {
+      freeAiToolsLabel: "Herramientas IA Gratis",
+      eyebrow: "Rankings Editoriales 2026",
+      titlePrefix: "Mejores Herramientas IA de",
+      titleMiddle: "en 2026",
+      titleSuffix: "Ranking y Comparativa",
+      freeTitle: "Mejores Herramientas IA Gratis en 2026 — Ranking y Comparativa",
+      subtitlePrefix: "Probadas y ordenadas por puntuación editorial entre",
+      subtitleSuffix:
+        "plataformas verificadas: compara precios iniciales, planes gratuitos, ventajas y casos de uso.",
+      quickTableEyebrow: "Comparativa Rápida",
+      quickTableHeading: "Tabla Comparativa",
+      leaderboardEyebrow: "Clasificación Completa",
+      leaderboardHeading: "Ranking Editorial",
+      rankCol: "Puesto",
+      toolCol: "Herramienta",
+      ratingCol: "Nota",
+      pricingModelCol: "Modelo",
+      startingPriceCol: "Desde",
+      bestForCol: "Ideal Para",
+      actionsCol: "Reseña y Comparar",
+      topPickBadge: "Mejor Opción #1",
+      rankBadgePrefix: "Puesto",
+      readReview: "Leer Reseña",
+      compareVsPrefix: "Comparar vs",
+      visitOfficial: "Visitar Sitio",
+      faqEyebrow: "Guía de Compra",
+      faqHeading: "Preguntas Frecuentes",
+      otherGuidesEyebrow: "Más Rankings 2026",
+      otherGuidesHeading: "Otras Guías de Mejores Herramientas IA",
+      toolsRankedWord: "herramientas analizadas",
+    },
+    embedBadge: {
+      sectionTitle: "Para Fundadores: Insertar Insignia de Nota Verificada",
+      sectionSubtitle:
+        "Muestra tu puntuación editorial independiente 2026 en tu página de inicio, precios o kit de prensa.",
+      previewLabel: "Vista Previa de la Insignia",
+      verifiedOnLabel: "Verified on ProductReviews.review — 2026",
+      copyButton: "Copiar Código HTML",
+      copiedButton: "¡Copiado!",
+      helperNote:
+        "Pega este fragmento HTML ligero en tu sitio web. Sin scripts externos ni impacto en velocidad.",
     },
     categories: {
       "All Tools": "Todas",
@@ -585,9 +729,58 @@ const DICTIONARY: Record<Locale, UITranslations> = {
     ogLocale: "de_DE",
     nav: {
       home: "Startseite",
+      bestAiTools: "Beste KI-Tools",
       categories: "Kategorien",
       compare: "Vergleichen",
       alternatives: "Alternativen",
+    },
+    langBanner: {
+      message: "Diese Seite ist auf Deutsch verfügbar",
+      switchNow: "Jetzt wechseln",
+      dismissLabel: "Sprachhinweis schließen",
+    },
+    best: {
+      freeAiToolsLabel: "Kostenlose KI-Tools",
+      eyebrow: "Redaktions-Ranking 2026",
+      titlePrefix: "Beste",
+      titleMiddle: "KI-Tools 2026",
+      titleSuffix: "Vergleich & Testsieger",
+      freeTitle: "Beste kostenlose KI-Tools 2026 — Vergleich & Testsieger",
+      subtitlePrefix: "Unabhängig getestet und nach Redaktionswertung sortiert aus",
+      subtitleSuffix:
+        "geprüften Plattformen — mit Einstiegspreisen, Preismodellen, Stärken und Direktvergleichen.",
+      quickTableEyebrow: "Kurzvergleich",
+      quickTableHeading: "Schnellvergleich-Tabelle",
+      leaderboardEyebrow: "Vollständiges Ranking",
+      leaderboardHeading: "Top-Bestenliste",
+      rankCol: "Rang",
+      toolCol: "Plattform",
+      ratingCol: "Wertung",
+      pricingModelCol: "Preismodell",
+      startingPriceCol: "Ab",
+      bestForCol: "Ideal für",
+      actionsCol: "Test & Vergleich",
+      topPickBadge: "Testsieger #1",
+      rankBadgePrefix: "Platz",
+      readReview: "Test lesen",
+      compareVsPrefix: "Vergleich vs",
+      visitOfficial: "Website",
+      faqEyebrow: "Kaufberatung",
+      faqHeading: "Häufig gestellte Fragen",
+      otherGuidesEyebrow: "Weitere Bestenlisten",
+      otherGuidesHeading: "Weitere KI-Tool-Rankings 2026",
+      toolsRankedWord: "Tools im Ranking",
+    },
+    embedBadge: {
+      sectionTitle: "Für Tool-Gründer: Geprüftes Bewertungs-Badge einbinden",
+      sectionSubtitle:
+        "Zeigen Sie Ihre unabhängige Redaktionswertung 2026 auf Ihrer Startseite, Preisseite oder im Pressebereich.",
+      previewLabel: "Live-Vorschau",
+      verifiedOnLabel: "Verified on ProductReviews.review — 2026",
+      copyButton: "Embed-Code kopieren",
+      copiedButton: "Kopiert!",
+      helperNote:
+        "Fügen Sie dieses schlanke HTML-Snippet direkt auf Ihrer Website ein — ohne externe Skripte.",
     },
     categories: {
       "All Tools": "Alle Tools",
@@ -757,9 +950,58 @@ const DICTIONARY: Record<Locale, UITranslations> = {
     ogLocale: "fr_FR",
     nav: {
       home: "Accueil",
+      bestAiTools: "Meilleurs Outils IA",
       categories: "Catégories",
       compare: "Comparer",
       alternatives: "Alternatives",
+    },
+    langBanner: {
+      message: "Cette page est disponible en Français",
+      switchNow: "Changer maintenant",
+      dismissLabel: "Fermer la suggestion de langue",
+    },
+    best: {
+      freeAiToolsLabel: "Outils IA Gratuits",
+      eyebrow: "Classements Éditoriaux 2026",
+      titlePrefix: "Meilleurs Outils IA",
+      titleMiddle: "en 2026",
+      titleSuffix: "Classés & Comparés",
+      freeTitle: "Meilleurs Outils IA Gratuits en 2026 — Classés & Comparés",
+      subtitlePrefix: "Testés et classés par note éditoriale parmi",
+      subtitleSuffix:
+        "plateformes vérifiées : tarifs de départ, offres gratuites, avantages et comparatifs directs.",
+      quickTableEyebrow: "Comparatif Rapide",
+      quickTableHeading: "Tableau Comparatif Rapide",
+      leaderboardEyebrow: "Classement Complet",
+      leaderboardHeading: "Palmarès Éditorial",
+      rankCol: "Rang",
+      toolCol: "Plateforme",
+      ratingCol: "Note",
+      pricingModelCol: "Modèle",
+      startingPriceCol: "À partir de",
+      bestForCol: "Idéal Pour",
+      actionsCol: "Test & Comparatif",
+      topPickBadge: "Choix #1 Rédaction",
+      rankBadgePrefix: "Rang",
+      readReview: "Lire le Test",
+      compareVsPrefix: "Comparer vs",
+      visitOfficial: "Visiter",
+      faqEyebrow: "Guide d'Achat",
+      faqHeading: "Questions Fréquentes",
+      otherGuidesEyebrow: "Autres Classements",
+      otherGuidesHeading: "Autres Guides Meilleurs Outils IA 2026",
+      toolsRankedWord: "outils classés",
+    },
+    embedBadge: {
+      sectionTitle: "Pour les Fondateurs : Intégrer le Badge de Note Vérifiée",
+      sectionSubtitle:
+        "Affichez votre note éditoriale indépendante 2026 sur votre page d'accueil, page tarifs ou kit presse.",
+      previewLabel: "Aperçu du Badge en Direct",
+      verifiedOnLabel: "Verified on ProductReviews.review — 2026",
+      copyButton: "Copier le Code HTML",
+      copiedButton: "Copié !",
+      helperNote:
+        "Collez cet extrait HTML léger n'importe où sur votre site. Aucun script externe requis.",
     },
     categories: {
       "All Tools": "Tous les outils",
@@ -967,4 +1209,55 @@ export function formatVerifiedMonthYear(
   // Clean Spanish "diciembre de 2026" -> "Diciembre 2026" and capitalize month name
   const cleaned = locale === "es" ? formatted.replace(/\s+de\s+/i, " ") : formatted;
   return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
+/**
+ * Check whether a locale-stripped base path has localized equivalents across /es, /de, /fr.
+ */
+export function isLocalizableBasePath(basePath: string): boolean {
+  const normalized = basePath === "" ? "/" : basePath;
+  return (
+    normalized === "/" ||
+    normalized === "/compare" ||
+    normalized.startsWith("/compare/") ||
+    normalized === "/alternatives" ||
+    normalized.startsWith("/alternatives/") ||
+    normalized === "/review" ||
+    normalized.startsWith("/review/") ||
+    normalized === "/best" ||
+    normalized.startsWith("/best/")
+  );
+}
+
+const SLUG_TO_CATEGORY: Record<Exclude<BestCategorySlug, "free-ai-tools">, ToolCategory> = {
+  "ai-writing": "AI Writing",
+  coding: "Coding",
+  video: "Video",
+  audio: "Audio",
+  design: "Design",
+  productivity: "Productivity",
+  marketing: "Marketing",
+};
+
+/**
+ * Return the localized display label for a `/best/[category]` slug.
+ */
+export function getBestCategoryLabel(slug: BestCategorySlug, locale: Locale): string {
+  const t = getTranslations(locale);
+  if (slug === "free-ai-tools") {
+    return t.best.freeAiToolsLabel;
+  }
+  return t.categories[SLUG_TO_CATEGORY[slug]];
+}
+
+/**
+ * Build the SEO-optimized page title for `/best/[category]`.
+ */
+export function getBestCategoryTitle(slug: BestCategorySlug, locale: Locale): string {
+  const t = getTranslations(locale);
+  if (slug === "free-ai-tools") {
+    return t.best.freeTitle;
+  }
+  const label = getBestCategoryLabel(slug, locale);
+  return `${t.best.titlePrefix} ${label} ${t.best.titleMiddle} — ${t.best.titleSuffix}`;
 }

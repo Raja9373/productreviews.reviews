@@ -2,9 +2,19 @@ import Link from "next/link";
 
 const DIRECTORY_LINKS = [
   { label: "Home", href: "/" },
-  { label: "Categories", href: "/categories" },
   { label: "Compare Tools", href: "/compare" },
   { label: "Alternatives", href: "/alternatives" },
+] as const;
+
+const BEST_AI_LINKS = [
+  { label: "Best AI Writing Tools", href: "/best/ai-writing" },
+  { label: "Best AI Coding Tools", href: "/best/coding" },
+  { label: "Best AI Video Tools", href: "/best/video" },
+  { label: "Best AI Audio Tools", href: "/best/audio" },
+  { label: "Best AI Design Tools", href: "/best/design" },
+  { label: "Best Productivity AI", href: "/best/productivity" },
+  { label: "Best Marketing AI", href: "/best/marketing" },
+  { label: "Best Free AI Tools", href: "/best/free-ai-tools" },
 ] as const;
 
 const EDITORIAL_LINKS = [
@@ -27,7 +37,7 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           {/* Editorial Mission */}
-          <div className="md:col-span-5">
+          <div className="md:col-span-4">
             <Link
               href="/"
               className="inline-block whitespace-nowrap font-sans text-lg font-bold tracking-tight text-zinc-950"
@@ -45,13 +55,13 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Directory */}
-          <div className="md:col-span-2">
+          {/* Best AI Tools Rankings */}
+          <div className="md:col-span-3">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-900">
-              Directory
+              Best AI Tools
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
-              {DIRECTORY_LINKS.map((link) => (
+            <ul className="mt-4 space-y-2 text-sm">
+              {BEST_AI_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -64,12 +74,22 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Editorial & Trust */}
+          {/* Directory & Editorial */}
           <div className="md:col-span-3">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-900">
-              Editorial &amp; Trust
+              Directory &amp; Trust
             </h2>
-            <ul className="mt-4 space-y-2.5 text-sm">
+            <ul className="mt-4 space-y-2 text-sm">
+              {DIRECTORY_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="text-zinc-600 transition-colors hover:text-zinc-950"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
               {EDITORIAL_LINKS.map((link) => (
                 <li key={link.href}>
                   <Link

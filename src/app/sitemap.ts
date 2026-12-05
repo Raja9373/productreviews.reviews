@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
 import { localizeHref, SITE_URL, SUPPORTED_LOCALES } from "@/lib/i18n";
-import { getAllComparisonPairs, getAllTools } from "@/lib/tools";
+import {
+  BEST_CATEGORY_SLUGS,
+  getAllComparisonPairs,
+  getAllTools,
+} from "@/lib/tools";
 
 const LAST_MODIFIED = new Date("2026-12-05T00:00:00.000Z");
 
@@ -44,6 +48,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
         changeFrequency: "weekly",
         priority: 0.85,
         alternates: hubAlternates,
+      });
+    }
+  }
+
+  // 2b. Programmatic "Best AI Tools by Category" Ranking Pages (/best/[category] + localized)
+  for (const categorySlug of BEST_CATEGORY_SLUGS) {
+    const basePath = `/best/${categorySlug}`;
+    const alternates = buildAlternates(basePath);
+    for (const locale of SUPPORTED_LOCALES) {
+      entries.push({
+        url: `${SITE_URL}${localizeHref(locale, basePath)}`,
+        lastModified: LAST_MODIFIED,
+        changeFrequency: "weekly",
+        priority: 0.9,
+        alternates,
       });
     }
   }

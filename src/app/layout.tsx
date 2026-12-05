@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, IBM_Plex_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import Footer from "@/components/Footer";
+import LanguageSuggestionBanner from "@/components/LanguageSuggestionBanner";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
 
@@ -90,6 +91,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
 
+        <LanguageSuggestionBanner />
         <Navbar />
 
         {/* Reserved Top AdSense Leaderboard Slot (fixed height prevents CLS) */}

@@ -150,6 +150,71 @@ export function getCategoryFromSlug(slug: string): ToolCategory | undefined {
   );
 }
 
+export const BEST_CATEGORY_SLUGS = [
+  "ai-writing",
+  "coding",
+  "video",
+  "audio",
+  "design",
+  "productivity",
+  "marketing",
+  "free-ai-tools",
+] as const;
+
+export type BestCategorySlug = (typeof BEST_CATEGORY_SLUGS)[number];
+
+export interface BestCategoryData {
+  slug: BestCategorySlug;
+  category: ToolCategory | null;
+  tools: Tool[];
+}
+
+export function isBestCategorySlug(value: string): value is BestCategorySlug {
+  return (BEST_CATEGORY_SLUGS as readonly string[]).includes(
+    value.trim().toLowerCase()
+  );
+}
+
+/**
+ * Resolve ranked tools for a `/best/[category]` ranking page.
+ */
+export function getBestCategoryData(slug: string): BestCategoryData | null {
+  const normalized = slug.trim().toLowerCase();
+  if (!isBestCategorySlug(normalized)) {
+    return null;
+  }
+
+  if (normalized === "free-ai-tools") {
+    const freeTools = getAllTools()
+      .filter(
+        (tool) =>
+          tool.pricingModel === "Free" || tool.pricingModel === "Freemium"
+      )
+      .sort((a, b) => {
+        if (b.rating !== a.rating) return b.rating - a.rating;
+        if (a.pricingModel !== b.pricingModel) {
+          return a.pricingModel === "Free" ? -1 : 1;
+        }
+        return a.name.localeCompare(b.name);
+      });
+
+    return {
+      slug: "free-ai-tools",
+      category: null,
+      tools: freeTools,
+    };
+  }
+
+  const category = getCategoryFromSlug(normalized);
+  if (!category) return null;
+
+  return {
+    slug: normalized,
+    category,
+    tools: getToolsByCategory(category),
+  };
+}
+
 /**
  * Return structured metadata for all five directory categories.
  */

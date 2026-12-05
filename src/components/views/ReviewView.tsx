@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
+import EmbedBadgeWidget from "@/components/EmbedBadgeWidget";
 import UserRatingWidget from "@/components/UserRatingWidget";
 import {
   formatVerifiedMonthYear,
@@ -481,6 +482,14 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
               ))}
             </div>
           </section>
+
+          {/* Collapsible Founder Verified Rating Badge Embed */}
+          <EmbedBadgeWidget
+            toolSlug={tool.slug}
+            toolName={tool.name}
+            rating={tool.rating}
+            locale={locale}
+          />
         </div>
 
         {/* Sticky Right Sidebar */}
