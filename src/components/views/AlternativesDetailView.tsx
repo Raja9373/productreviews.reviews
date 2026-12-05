@@ -26,7 +26,10 @@ export default function AlternativesDetailView({
   const canonicalUrl = `${SITE_URL}${localizeHref(locale, `/alternatives/${tool.slug}`)}`;
 
   const freemiumAlts = alternatives.filter(
-    (alt) => alt.pricingModel === "Freemium" || alt.pricingModel === "Free Trial"
+    (alt) =>
+      alt.pricingModel === "Freemium" ||
+      alt.pricingModel === "Free Trial" ||
+      alt.pricingModel === "Free"
   );
   const highestRatedAlt = [...alternatives].sort((a, b) => b.rating - a.rating)[0];
 

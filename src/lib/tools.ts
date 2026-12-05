@@ -4,11 +4,12 @@ export type ToolCategory =
   | "AI Writing"
   | "Video"
   | "Audio"
+  | "Design"
   | "Coding"
   | "Productivity"
   | "Marketing";
 
-export type PricingModel = "Freemium" | "Paid" | "Free Trial";
+export type PricingModel = "Freemium" | "Paid" | "Free Trial" | "Free";
 
 export interface PricingPlan {
   planName: string;
@@ -60,6 +61,7 @@ const CATEGORY_ORDER: ToolCategory[] = [
   "AI Writing",
   "Video",
   "Audio",
+  "Design",
   "Coding",
   "Productivity",
   "Marketing",
@@ -69,6 +71,7 @@ const CATEGORY_SLUGS: Record<ToolCategory, string> = {
   "AI Writing": "ai-writing",
   Video: "video",
   Audio: "audio",
+  Design: "design",
   Coding: "coding",
   Productivity: "productivity",
   Marketing: "marketing",
@@ -213,6 +216,11 @@ const POPULAR_CROSS_CATEGORY_PAIRS: ReadonlyArray<[string, string]> = [
   ["midjourney", "claude-ai"],
   ["elevenlabs", "suno-ai"],
   ["writesonic", "surfer-seo"],
+  ["canva-magic-studio", "midjourney"],
+  ["adobe-firefly", "midjourney"],
+  ["leonardo-ai", "midjourney"],
+  ["ideogram", "midjourney"],
+  ["figma-ai", "v0"],
 ];
 
 /**

@@ -29,6 +29,7 @@ const SCHEMA_APP_CATEGORY: Record<ToolCategory, string> = {
   "AI Writing": "BusinessApplication",
   Video: "MultimediaApplication",
   Audio: "MultimediaApplication",
+  Design: "DesignApplication",
   Coding: "DeveloperApplication",
   Productivity: "ProductivityApplication",
   Marketing: "BusinessApplication",
@@ -36,7 +37,7 @@ const SCHEMA_APP_CATEGORY: Record<ToolCategory, string> = {
 
 function extractNumericPrice(tool: Tool): string {
   if (
-    tool.pricingModel === "Freemium" &&
+    (tool.pricingModel === "Freemium" || tool.pricingModel === "Free") &&
     tool.pricingPlans.some((p) => p.price.startsWith("$0"))
   ) {
     return "0";
