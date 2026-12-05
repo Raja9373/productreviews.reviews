@@ -15,6 +15,7 @@ const FILTER_TABS: ReadonlyArray<"All Tools" | ToolCategory> = [
   "All Tools",
   "AI Writing",
   "Video",
+  "Audio",
   "Coding",
   "Productivity",
   "Marketing",

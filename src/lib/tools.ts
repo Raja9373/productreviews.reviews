@@ -3,6 +3,7 @@ import rawTools from "@/data/tools.json";
 export type ToolCategory =
   | "AI Writing"
   | "Video"
+  | "Audio"
   | "Coding"
   | "Productivity"
   | "Marketing";
@@ -58,6 +59,7 @@ export interface ComparisonPair {
 const CATEGORY_ORDER: ToolCategory[] = [
   "AI Writing",
   "Video",
+  "Audio",
   "Coding",
   "Productivity",
   "Marketing",
@@ -66,6 +68,7 @@ const CATEGORY_ORDER: ToolCategory[] = [
 const CATEGORY_SLUGS: Record<ToolCategory, string> = {
   "AI Writing": "ai-writing",
   Video: "video",
+  Audio: "audio",
   Coding: "coding",
   Productivity: "productivity",
   Marketing: "marketing",
@@ -208,6 +211,8 @@ const POPULAR_CROSS_CATEGORY_PAIRS: ReadonlyArray<[string, string]> = [
   ["perplexity-ai", "surfer-seo"],
   ["claude-ai", "notion-ai"],
   ["midjourney", "claude-ai"],
+  ["elevenlabs", "suno-ai"],
+  ["writesonic", "surfer-seo"],
 ];
 
 /**

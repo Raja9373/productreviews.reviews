@@ -28,6 +28,7 @@ interface ReviewViewProps {
 const SCHEMA_APP_CATEGORY: Record<ToolCategory, string> = {
   "AI Writing": "BusinessApplication",
   Video: "MultimediaApplication",
+  Audio: "MultimediaApplication",
   Coding: "DeveloperApplication",
   Productivity: "ProductivityApplication",
   Marketing: "BusinessApplication",
