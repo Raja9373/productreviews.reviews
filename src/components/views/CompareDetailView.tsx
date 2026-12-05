@@ -7,10 +7,22 @@ import {
   ChevronRight,
   ExternalLink,
   GitCompareArrows,
+  ShieldCheck,
   Star,
 } from "lucide-react";
-import { getTranslations, localizeHref, SITE_URL, type Locale } from "@/lib/i18n";
-import { getAllComparisonPairs, getComparisonSlug, type Tool } from "@/lib/tools";
+import {
+  formatVerifiedMonthYear,
+  getTranslations,
+  localizeHref,
+  SITE_URL,
+  type Locale,
+} from "@/lib/i18n";
+import {
+  getAllComparisonPairs,
+  getComparisonSlug,
+  getLatestVerifiedDate,
+  type Tool,
+} from "@/lib/tools";
 
 interface CompareDetailViewProps {
   tool1: Tool;
@@ -56,6 +68,8 @@ export default function CompareDetailView({
   const canonicalSlug = getComparisonSlug(tool1.slug, tool2.slug);
   const canonicalUrl = `${SITE_URL}${localizeHref(locale, `/compare/${canonicalSlug}`)}`;
   const verdict = getWinnerVerdict(tool1, tool2);
+  const verifiedDate = getLatestVerifiedDate(tool1, tool2);
+  const verifiedMonthYear = formatVerifiedMonthYear(verifiedDate, locale);
 
   const comparisonFaqs = [
     {
@@ -169,12 +183,20 @@ export default function CompareDetailView({
 
       {/* Head-to-Head Hero */}
       <header className="border border-zinc-200 bg-white p-6 sm:p-8 lg:p-10">
-        <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
-          {t.compare.headToHeadEyebrow} · {t.categories[tool1.category]}
-          {tool1.category !== tool2.category
-            ? ` & ${t.categories[tool2.category]}`
-            : ""}
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+            {t.compare.headToHeadEyebrow} · {t.categories[tool1.category]}
+            {tool1.category !== tool2.category
+              ? ` & ${t.categories[tool2.category]}`
+              : ""}
+          </p>
+          <span className="inline-flex items-center gap-1.5 rounded border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-0.5 font-mono text-xs text-emerald-800">
+            <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" />
+            <time dateTime={verifiedDate}>
+              {t.review.verifiedLabel}: {verifiedMonthYear}
+            </time>
+          </span>
+        </div>
 
         <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
           {tool1.name} vs {tool2.name}

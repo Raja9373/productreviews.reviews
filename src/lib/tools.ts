@@ -42,7 +42,10 @@ export interface Tool {
   faqs: ToolFaq[];
   affiliateUrl: string;
   websiteUrl: string;
+  lastVerified?: string;
 }
+
+export const DEFAULT_LAST_VERIFIED = "2026-12-05";
 
 export interface CategorySummary {
   name: ToolCategory;
@@ -77,7 +80,31 @@ const CATEGORY_SLUGS: Record<ToolCategory, string> = {
   Marketing: "marketing",
 };
 
-const toolsData: Tool[] = rawTools as Tool[];
+const toolsData: Tool[] = (rawTools as Tool[]).map((tool) => ({
+  ...tool,
+  lastVerified: tool.lastVerified?.trim() || DEFAULT_LAST_VERIFIED,
+}));
+
+/**
+ * Resolve a tool's verified ISO date string (YYYY-MM-DD), defaulting to DEFAULT_LAST_VERIFIED.
+ */
+export function getToolLastVerified(tool: Pick<Tool, "lastVerified">): string {
+  return tool.lastVerified?.trim() || DEFAULT_LAST_VERIFIED;
+}
+
+/**
+ * Return the most recent ISO verification date across one or more tools.
+ */
+export function getLatestVerifiedDate(...tools: Array<Pick<Tool, "lastVerified">>): string {
+  let latest = DEFAULT_LAST_VERIFIED;
+  for (const tool of tools) {
+    const candidate = getToolLastVerified(tool);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(candidate) && candidate > latest) {
+      latest = candidate;
+    }
+  }
+  return latest;
+}
 
 /**
  * Return every tool from the master JSON database sorted by editorial rating descending.

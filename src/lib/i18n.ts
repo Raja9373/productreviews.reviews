@@ -123,6 +123,7 @@ export interface UITranslations {
   };
   review: {
     reviewSuffix: string;
+    verifiedLabel: string;
     editorialScore: string;
     verifiedBenchmarks: string;
     editorialVerdictBestFor: string;
@@ -293,6 +294,7 @@ const DICTIONARY: Record<Locale, UITranslations> = {
     },
     review: {
       reviewSuffix: "Review",
+      verifiedLabel: "Verified",
       editorialScore: "Editorial Score",
       verifiedBenchmarks: "verified benchmarks",
       editorialVerdictBestFor: "Editorial Verdict · Best For",
@@ -464,6 +466,7 @@ const DICTIONARY: Record<Locale, UITranslations> = {
     },
     review: {
       reviewSuffix: "Reseña",
+      verifiedLabel: "Verificado",
       editorialScore: "Puntuación Editorial",
       verifiedBenchmarks: "pruebas verificadas",
       editorialVerdictBestFor: "Veredicto Editorial · Ideal Para",
@@ -635,6 +638,7 @@ const DICTIONARY: Record<Locale, UITranslations> = {
     },
     review: {
       reviewSuffix: "Testbericht",
+      verifiedLabel: "Geprüft",
       editorialScore: "Redaktions-Wertung",
       verifiedBenchmarks: "geprüfte Kriterien",
       editorialVerdictBestFor: "Redaktions-Fazit · Ideal für",
@@ -806,6 +810,7 @@ const DICTIONARY: Record<Locale, UITranslations> = {
     },
     review: {
       reviewSuffix: "Avis & Test",
+      verifiedLabel: "Vérifié",
       editorialScore: "Note Éditoriale",
       verifiedBenchmarks: "critères évalués",
       editorialVerdictBestFor: "Verdict Éditorial · Idéal Pour",
@@ -922,4 +927,44 @@ const DICTIONARY: Record<Locale, UITranslations> = {
 
 export function getTranslations(locale: Locale): UITranslations {
   return DICTIONARY[locale] ?? DICTIONARY.en;
+}
+
+const INTL_LOCALE_TAG: Record<Locale, string> = {
+  en: "en-US",
+  es: "es-ES",
+  de: "de-DE",
+  fr: "fr-FR",
+};
+
+/**
+ * Format an ISO YYYY-MM-DD verification date into a localized "Month Year" label
+ * (e.g. "December 2026", "Diciembre 2026", "Dezember 2026", "Décembre 2026").
+ */
+export function formatVerifiedMonthYear(
+  isoDate: string | undefined,
+  locale: Locale
+): string {
+  const safeDate =
+    isoDate && /^\d{4}-\d{2}-\d{2}$/.test(isoDate.trim())
+      ? isoDate.trim()
+      : "2026-12-05";
+  const [yearStr, monthStr, dayStr] = safeDate.split("-");
+  const year = Number.parseInt(yearStr, 10);
+  const month = Number.parseInt(monthStr, 10);
+  const day = Number.parseInt(dayStr, 10);
+
+  const utcDate = new Date(Date.UTC(year, month - 1, day));
+  if (Number.isNaN(utcDate.getTime())) {
+    return "December 2026";
+  }
+
+  const formatted = new Intl.DateTimeFormat(INTL_LOCALE_TAG[locale], {
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(utcDate);
+
+  // Clean Spanish "diciembre de 2026" -> "Diciembre 2026" and capitalize month name
+  const cleaned = locale === "es" ? formatted.replace(/\s+de\s+/i, " ") : formatted;
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
 }

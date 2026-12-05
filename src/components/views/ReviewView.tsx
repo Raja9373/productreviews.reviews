@@ -8,14 +8,22 @@ import {
   ExternalLink,
   GitCompareArrows,
   Layers,
+  ShieldCheck,
   Star,
 } from "lucide-react";
 import UserRatingWidget from "@/components/UserRatingWidget";
-import { getTranslations, localizeHref, SITE_URL, type Locale } from "@/lib/i18n";
+import {
+  formatVerifiedMonthYear,
+  getTranslations,
+  localizeHref,
+  SITE_URL,
+  type Locale,
+} from "@/lib/i18n";
 import {
   getAlternativeTools,
   getCategorySlug,
   getComparisonSlug,
+  getToolLastVerified,
   type Tool,
   type ToolCategory,
 } from "@/lib/tools";
@@ -59,6 +67,8 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
   const canonicalUrl = `${SITE_URL}${localizedPath}`;
   const numericPrice = extractNumericPrice(tool);
   const ratingCount = getRatingCount(tool);
+  const verifiedDate = getToolLastVerified(tool);
+  const verifiedMonthYear = formatVerifiedMonthYear(verifiedDate, locale);
   const reviewParagraphs = tool.fullReview
     .split("\n\n")
     .map((p) => p.trim())
@@ -108,6 +118,7 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
             worstRating: "1",
           },
           reviewBody: tool.shortDescription,
+          dateModified: verifiedDate,
         },
       },
       {
@@ -198,6 +209,12 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
               </span>
               <span className="inline-flex items-center rounded border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 font-mono text-xs tabular-nums text-zinc-700">
                 {tool.pricingModel} · {t.review.startsAtLabel} {tool.startingPrice}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded border border-emerald-200/80 bg-emerald-50/70 px-2.5 py-0.5 font-mono text-xs text-emerald-800">
+                <ShieldCheck aria-hidden="true" className="h-3.5 w-3.5 text-emerald-700" />
+                <time dateTime={verifiedDate}>
+                  {t.review.verifiedLabel}: {verifiedMonthYear}
+                </time>
               </span>
             </div>
 

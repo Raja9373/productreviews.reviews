@@ -1,0 +1,69 @@
+name: Weekly Link Health & Freshness Audit
+
+on:
+  schedule:
+    # Runs every Sunday at 02:00 UTC
+    - cron: '0 2 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-health-audit
+  cancel-in-progress: false
+
+jobs:
+  audit-and-refresh:
+    name: Audit Tool URLs & Refresh Directory
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Run zero-API-key weekly link-health & freshness audit
+        run: node scripts/weekly-health-audit.mjs
+
+      - name: Upload audit report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-audit-report
+          path: audit-report.md
+          retention-days: 30
+          if-no-files-found: warn
+
+      - name: Type-check and verify Next.js production build
+        run: npx tsc --noEmit && npm run build
+
+      - name: Commit & push updated tools.json to main
+        run: |
+          if git diff --quiet -- src/data/tools.json; then
+            echo "No changes to src/data/tools.json; skipping commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add src/data/tools.json
+          AUDIT_DATE=$(date -u +"%Y-%m-%d")
+          git commit -m "chore(audit): weekly link-health & freshness verification (${AUDIT_DATE})"
+          git push origin HEAD:main
