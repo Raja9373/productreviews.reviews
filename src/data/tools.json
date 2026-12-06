@@ -83,7 +83,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/chatgpt",
-    "websiteUrl": "https://chatgpt.com"
+    "websiteUrl": "https://chatgpt.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-02",
@@ -335,7 +336,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/jasper",
-    "websiteUrl": "https://www.jasper.ai"
+    "websiteUrl": "https://www.jasper.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-05",
@@ -419,7 +421,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/synthesia",
-    "websiteUrl": "https://www.synthesia.io"
+    "websiteUrl": "https://www.synthesia.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-06",
@@ -503,7 +506,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/github-copilot",
-    "websiteUrl": "https://github.com/features/copilot"
+    "websiteUrl": "https://github.com/features/copilot",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-07",
@@ -591,7 +595,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/cursor",
-    "websiteUrl": "https://www.cursor.com"
+    "websiteUrl": "https://www.cursor.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-08",
@@ -680,7 +685,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/notion-ai",
-    "websiteUrl": "https://www.notion.com/product/ai"
+    "websiteUrl": "https://www.notion.com/product/ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-09",
@@ -768,7 +774,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/perplexity-ai",
-    "websiteUrl": "https://www.perplexity.ai"
+    "websiteUrl": "https://www.perplexity.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-10",
@@ -852,7 +859,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/elevenlabs",
-    "websiteUrl": "https://elevenlabs.io"
+    "websiteUrl": "https://elevenlabs.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-11",
@@ -860,7 +868,7 @@
     "name": "Runway ML",
     "tagline": "Generative AI video studio for cinematic text-to-video, camera motion control, and post-production VFX.",
     "category": "Video",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$15/mo",
     "pricingPlans": [
@@ -937,7 +945,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/runway-ml",
-    "websiteUrl": "https://runwayml.com"
+    "websiteUrl": "https://runwayml.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-12",
@@ -1020,7 +1029,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/surfer-seo",
-    "websiteUrl": "https://surferseo.com"
+    "websiteUrl": "https://surferseo.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-13",
@@ -1106,7 +1116,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/heygen",
-    "websiteUrl": "https://www.heygen.com"
+    "websiteUrl": "https://www.heygen.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-14",
@@ -1193,7 +1204,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/descript",
-    "websiteUrl": "https://www.descript.com"
+    "websiteUrl": "https://www.descript.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-15",
@@ -1275,7 +1287,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/windsurf",
-    "websiteUrl": "https://windsurf.com"
+    "websiteUrl": "https://windsurf.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-16",
@@ -1357,7 +1370,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/bolt-new",
-    "websiteUrl": "https://bolt.new"
+    "websiteUrl": "https://bolt.new",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-17",
@@ -1439,7 +1453,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/grammarly",
-    "websiteUrl": "https://www.grammarly.com"
+    "websiteUrl": "https://www.grammarly.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-18",
@@ -1525,7 +1540,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/copy-ai",
-    "websiteUrl": "https://www.copy.ai"
+    "websiteUrl": "https://www.copy.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-19",
@@ -1607,7 +1623,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/zapier",
-    "websiteUrl": "https://zapier.com"
+    "websiteUrl": "https://zapier.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-20",
@@ -1689,7 +1706,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/hubspot-ai",
-    "websiteUrl": "https://www.hubspot.com/products/artificial-intelligence"
+    "websiteUrl": "https://www.hubspot.com/products/artificial-intelligence",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-21",
@@ -1935,7 +1953,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/make",
-    "websiteUrl": "https://www.make.com"
+    "websiteUrl": "https://www.make.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-24",
@@ -2021,7 +2040,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/n8n",
-    "websiteUrl": "https://n8n.io"
+    "websiteUrl": "https://n8n.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-25",
@@ -2104,7 +2124,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/writesonic",
-    "websiteUrl": "https://writesonic.com"
+    "websiteUrl": "https://writesonic.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-26",
@@ -2187,7 +2208,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/semrush-ai",
-    "websiteUrl": "https://www.semrush.com"
+    "websiteUrl": "https://www.semrush.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-27",
@@ -2271,7 +2293,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/kling-ai",
-    "websiteUrl": "https://klingai.com"
+    "websiteUrl": "https://klingai.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-28",
@@ -2353,7 +2376,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/suno-ai",
-    "websiteUrl": "https://suno.com"
+    "websiteUrl": "https://suno.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-29",
@@ -2445,7 +2469,7 @@
     "name": "Otter.ai",
     "tagline": "Real-time AI meeting transcription, automated slide capture, summaries, and action-item assistant.",
     "category": "Productivity",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$8.33/mo",
     "pricingPlans": [
@@ -2519,7 +2543,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/otter-ai",
-    "websiteUrl": "https://otter.ai"
+    "websiteUrl": "https://otter.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-31",
@@ -2604,7 +2629,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/replit-agent",
-    "websiteUrl": "https://replit.com"
+    "websiteUrl": "https://replit.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-32",
@@ -2689,7 +2715,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/claude-code",
-    "websiteUrl": "https://www.anthropic.com/claude-code"
+    "websiteUrl": "https://www.anthropic.com/claude-code",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-33",
@@ -2771,7 +2798,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/fireflies-ai",
-    "websiteUrl": "https://fireflies.ai"
+    "websiteUrl": "https://fireflies.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-34",
@@ -2779,7 +2807,7 @@
     "name": "ClickUp Brain",
     "tagline": "Workspace-wide AI knowledge manager, automated standup writer, and task assistant built inside ClickUp.",
     "category": "Productivity",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Paid",
     "startingPrice": "$7/mo",
     "pricingPlans": [
@@ -2856,7 +2884,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/clickup-brain",
-    "websiteUrl": "https://clickup.com/ai"
+    "websiteUrl": "https://clickup.com/ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-35",
@@ -2939,7 +2968,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/ahrefs-ai",
-    "websiteUrl": "https://ahrefs.com"
+    "websiteUrl": "https://ahrefs.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-36",
@@ -3022,7 +3052,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/apollo-io",
-    "websiteUrl": "https://www.apollo.io"
+    "websiteUrl": "https://www.apollo.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-37",
@@ -3106,7 +3137,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/luma-dream-machine",
-    "websiteUrl": "https://lumalabs.ai/dream-machine"
+    "websiteUrl": "https://lumalabs.ai/dream-machine",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-38",
@@ -3191,7 +3223,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/pika-art",
-    "websiteUrl": "https://pika.art"
+    "websiteUrl": "https://pika.art",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-39",
@@ -3273,7 +3306,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/udio",
-    "websiteUrl": "https://www.udio.com"
+    "websiteUrl": "https://www.udio.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-40",
@@ -3281,7 +3315,7 @@
     "name": "QuillBot",
     "tagline": "Precision AI paraphrasing tool, grammar checker, summarizer, and academic citation generator.",
     "category": "AI Writing",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$8.33/mo",
     "pricingPlans": [
@@ -3519,7 +3553,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/adobe-firefly",
-    "websiteUrl": "https://www.adobe.com/products/firefly.html"
+    "websiteUrl": "https://www.adobe.com/products/firefly.html",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-43",
@@ -3683,7 +3718,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/ideogram",
-    "websiteUrl": "https://ideogram.ai"
+    "websiteUrl": "https://ideogram.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-45",
@@ -3765,7 +3801,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/figma-ai",
-    "websiteUrl": "https://www.figma.com/ai/"
+    "websiteUrl": "https://www.figma.com/ai/",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-46",
@@ -3847,7 +3884,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/framer-ai",
-    "websiteUrl": "https://www.framer.com"
+    "websiteUrl": "https://www.framer.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-47",
@@ -3929,7 +3967,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/webflow-ai",
-    "websiteUrl": "https://webflow.com"
+    "websiteUrl": "https://webflow.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-48",
@@ -3937,7 +3976,7 @@
     "name": "Relume",
     "tagline": "AI-powered website sitemap, wireframe, and Style Guide generator built directly for Figma and Webflow.",
     "category": "Design",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$38/mo",
     "pricingPlans": [
@@ -4011,7 +4050,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/relume",
-    "websiteUrl": "https://www.relume.io"
+    "websiteUrl": "https://www.relume.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-49",
@@ -4093,7 +4133,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/photoroom",
-    "websiteUrl": "https://www.photoroom.com"
+    "websiteUrl": "https://www.photoroom.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-50",
@@ -4265,7 +4306,7 @@
     "name": "Amazon Q Developer",
     "tagline": "AWS-native AI coding companion for cloud architecture, CDK/Terraform, and Java/.NET modernization.",
     "category": "Coding",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$19/mo",
     "pricingPlans": [
@@ -4339,7 +4380,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/amazon-q-developer",
-    "websiteUrl": "https://aws.amazon.com/q/developer/"
+    "websiteUrl": "https://aws.amazon.com/q/developer/",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-53",
@@ -4421,7 +4463,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/codeium",
-    "websiteUrl": "https://codeium.com"
+    "websiteUrl": "https://codeium.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-54",
@@ -4503,7 +4546,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/piece-os",
-    "websiteUrl": "https://pieces.app"
+    "websiteUrl": "https://pieces.app",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-55",
@@ -4585,7 +4629,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/superhuman-ai",
-    "websiteUrl": "https://superhuman.com"
+    "websiteUrl": "https://superhuman.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-56",
@@ -4667,7 +4712,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/intercom-fin",
-    "websiteUrl": "https://www.intercom.com/fin"
+    "websiteUrl": "https://www.intercom.com/fin",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-57",
@@ -4749,7 +4795,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/zendesk-ai",
-    "websiteUrl": "https://www.zendesk.com/service/ai/"
+    "websiteUrl": "https://www.zendesk.com/service/ai/",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-58",
@@ -4831,7 +4878,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/gong-ai",
-    "websiteUrl": "https://www.gong.io"
+    "websiteUrl": "https://www.gong.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-59",
@@ -4913,7 +4961,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/clay-ai",
-    "websiteUrl": "https://www.clay.com"
+    "websiteUrl": "https://www.clay.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-60",
@@ -4995,7 +5044,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/instantly-ai",
-    "websiteUrl": "https://instantly.ai"
+    "websiteUrl": "https://instantly.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-61",
@@ -5003,7 +5053,7 @@
     "name": "lemlist",
     "tagline": "Multichannel AI outbound engagement automating cold emails, LinkedIn DMs, and personalized visuals.",
     "category": "Marketing",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Paid",
     "startingPrice": "$55/mo",
     "pricingPlans": [
@@ -5077,7 +5127,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/lemlist",
-    "websiteUrl": "https://www.lemlist.com"
+    "websiteUrl": "https://www.lemlist.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-62",
@@ -5085,7 +5136,7 @@
     "name": "Frase.io",
     "tagline": "AI SEO content research, automated SERP brief builder, and answer-engine optimization tool.",
     "category": "Marketing",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$15/mo",
     "pricingPlans": [
@@ -5159,7 +5210,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/frase-io",
-    "websiteUrl": "https://www.frase.io"
+    "websiteUrl": "https://www.frase.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-63",
@@ -5241,7 +5293,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/clearscope",
-    "websiteUrl": "https://www.clearscope.io"
+    "websiteUrl": "https://www.clearscope.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-64",
@@ -5323,7 +5376,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/marketmuse",
-    "websiteUrl": "https://www.marketmuse.com"
+    "websiteUrl": "https://www.marketmuse.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-65",
@@ -5405,7 +5459,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/adcreative-ai",
-    "websiteUrl": "https://www.adcreative.ai"
+    "websiteUrl": "https://www.adcreative.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-66",
@@ -5487,7 +5542,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/motion-ai",
-    "websiteUrl": "https://www.usemotion.com"
+    "websiteUrl": "https://www.usemotion.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-67",
@@ -5569,7 +5625,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/reclaim-ai",
-    "websiteUrl": "https://reclaim.ai"
+    "websiteUrl": "https://reclaim.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-68",
@@ -5651,7 +5708,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/mem-ai",
-    "websiteUrl": "https://get.mem.ai"
+    "websiteUrl": "https://get.mem.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-69",
@@ -5733,7 +5791,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/tana-inc",
-    "websiteUrl": "https://tana.inc"
+    "websiteUrl": "https://tana.inc",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-70",
@@ -5815,7 +5874,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/granola-ai",
-    "websiteUrl": "https://www.granola.ai"
+    "websiteUrl": "https://www.granola.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-71",
@@ -5989,7 +6049,7 @@
     "name": "Grok by xAI",
     "tagline": "Real-time conversational AI with live X social data access, DeepSearch, and Aurora image generation.",
     "category": "Productivity",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Paid",
     "startingPrice": "$8/mo",
     "pricingPlans": [
@@ -6064,7 +6124,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/grok-ai",
-    "websiteUrl": "https://grok.com"
+    "websiteUrl": "https://grok.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-74",
@@ -6150,7 +6211,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/mistral-ai",
-    "websiteUrl": "https://mistral.ai"
+    "websiteUrl": "https://mistral.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-75",
@@ -6233,7 +6295,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/deepseek",
-    "websiteUrl": "https://www.deepseek.com"
+    "websiteUrl": "https://www.deepseek.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-76",
@@ -6316,7 +6379,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/consensus-ai",
-    "websiteUrl": "https://consensus.app"
+    "websiteUrl": "https://consensus.app",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-77",
@@ -6399,7 +6463,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/elicit-ai",
-    "websiteUrl": "https://elicit.com"
+    "websiteUrl": "https://elicit.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-78",
@@ -6482,7 +6547,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/notebooklm",
-    "websiteUrl": "https://notebooklm.google"
+    "websiteUrl": "https://notebooklm.google",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-79",
@@ -6648,7 +6714,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/veo-google",
-    "websiteUrl": "https://deepmind.google/technologies/veo/"
+    "websiteUrl": "https://deepmind.google/technologies/veo/",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-81",
@@ -6656,7 +6723,7 @@
     "name": "InVideo AI",
     "tagline": "Prompt-to-video generator creating full YouTube scripts, AI voiceovers, stock footage, and captions.",
     "category": "Video",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$25/mo",
     "pricingPlans": [
@@ -6731,7 +6798,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/invideo-ai",
-    "websiteUrl": "https://invideo.io"
+    "websiteUrl": "https://invideo.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-82",
@@ -6814,7 +6882,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/opus-clip",
-    "websiteUrl": "https://www.opus.pro"
+    "websiteUrl": "https://www.opus.pro",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-83",
@@ -6897,7 +6966,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/kapwing-ai",
-    "websiteUrl": "https://www.kapwing.com"
+    "websiteUrl": "https://www.kapwing.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-84",
@@ -6980,7 +7050,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/murf-ai",
-    "websiteUrl": "https://murf.ai"
+    "websiteUrl": "https://murf.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-85",
@@ -6988,7 +7059,7 @@
     "name": "Play.ht",
     "tagline": "Ultra-low-latency conversational AI voice synthesis, voice cloning, and real-time voice agent API.",
     "category": "Audio",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$31.20/mo",
     "pricingPlans": [
@@ -7146,7 +7217,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/manus-ai",
-    "websiteUrl": "https://manus.im"
+    "websiteUrl": "https://manus.im",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-87",
@@ -7229,7 +7301,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/devin-ai",
-    "websiteUrl": "https://devin.ai"
+    "websiteUrl": "https://devin.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-88",
@@ -7312,7 +7385,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/warp-terminal",
-    "websiteUrl": "https://www.warp.dev"
+    "websiteUrl": "https://www.warp.dev",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-89",
@@ -7395,7 +7469,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/hugging-face",
-    "websiteUrl": "https://huggingface.co"
+    "websiteUrl": "https://huggingface.co",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-90",
@@ -7478,7 +7553,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/langchain",
-    "websiteUrl": "https://www.langchain.com"
+    "websiteUrl": "https://www.langchain.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-91",
@@ -7561,7 +7637,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/pinecone",
-    "websiteUrl": "https://www.pinecone.io"
+    "websiteUrl": "https://www.pinecone.io",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-92",
@@ -7644,7 +7721,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/beautiful-ai",
-    "websiteUrl": "https://www.beautiful.ai"
+    "websiteUrl": "https://www.beautiful.ai",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-93",
@@ -7810,7 +7888,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/loom-ai",
-    "websiteUrl": "https://www.loom.com"
+    "websiteUrl": "https://www.loom.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-95",
@@ -7893,7 +7972,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/asana-ai",
-    "websiteUrl": "https://asana.com"
+    "websiteUrl": "https://asana.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-96",
@@ -7976,7 +8056,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/monday-ai",
-    "websiteUrl": "https://monday.com"
+    "websiteUrl": "https://monday.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-97",
@@ -7984,7 +8065,7 @@
     "name": "You.com AI Search",
     "tagline": "Multi-model AI search engine and custom research agent switcher unifying OpenAI, Claude, Gemini, and DeepSeek.",
     "category": "Productivity",
-    "rating": 9.0,
+    "rating": 9,
     "pricingModel": "Freemium",
     "startingPrice": "$15/mo",
     "pricingPlans": [
@@ -8059,7 +8140,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/you-com",
-    "websiteUrl": "https://you.com"
+    "websiteUrl": "https://you.com",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-98",
@@ -8225,7 +8307,8 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/rytr",
-    "websiteUrl": "https://rytr.me"
+    "websiteUrl": "https://rytr.me",
+    "lastVerified": "2026-12-06"
   },
   {
     "id": "tool-100",
@@ -8308,6 +8391,7 @@
       }
     ],
     "affiliateUrl": "https://productreviews.review/go/sudowrite",
-    "websiteUrl": "https://www.sudowrite.com"
+    "websiteUrl": "https://www.sudowrite.com",
+    "lastVerified": "2026-12-06"
   }
 ]
