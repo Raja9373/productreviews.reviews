@@ -80,7 +80,7 @@ export default function AlternativesHubView({ locale }: AlternativesHubViewProps
                   {t.categories[category.name]}
                 </h2>
                 <Link
-                  href={`/categories/${category.slug}`}
+                  href={localizeHref(locale, `/best/${category.slug}`)}
                   className="font-mono text-xs text-blue-700 hover:underline"
                 >
                   {t.categories[category.name]} ({categoryTools.length})

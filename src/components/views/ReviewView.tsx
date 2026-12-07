@@ -149,7 +149,7 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
             "@type": "ListItem",
             position: 2,
             name: t.categories[tool.category],
-            item: `${SITE_URL}/categories/${categorySlug}`,
+            item: `${SITE_URL}${localizeHref(locale, `/best/${categorySlug}`)}`,
           },
           {
             "@type": "ListItem",
@@ -185,7 +185,7 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
           </li>
           <li>
             <Link
-              href={`/categories/${categorySlug}`}
+              href={localizeHref(locale, `/best/${categorySlug}`)}
               className="transition-colors hover:text-zinc-950"
             >
               {t.categories[tool.category]}
