@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CompareDetailView from "@/components/views/CompareDetailView";
+import { analyzePriceDelta } from "@/lib/compareAnalytics";
 import { getHreflangAlternates, SITE_URL } from "@/lib/i18n";
 import {
   getAllComparisonPairs,
@@ -31,8 +32,9 @@ export async function generateMetadata({
   const { tool1, tool2 } = parsed;
   const canonicalSlug = getComparisonSlug(tool1.slug, tool2.slug);
   const basePath = `/compare/${canonicalSlug}`;
+  const priceDelta = analyzePriceDelta(tool1, tool2, "en");
   const title = `${tool1.name} vs ${tool2.name} (2026): Pricing, Features & Winner Verdict`;
-  const description = `Head-to-head comparison of ${tool1.name} (${tool1.rating.toFixed(1)}/10, ${tool1.startingPrice}) vs ${tool2.name} (${tool2.rating.toFixed(1)}/10, ${tool2.startingPrice}) covering pricing tiers, pros, cons, and best fit.`;
+  const description = `${priceDelta.headline}. ${tool1.name} (${tool1.rating.toFixed(1)}/10) vs ${tool2.name} (${tool2.rating.toFixed(1)}/10): feature diff, pricing tiers, pros, cons, and best fit.`;
 
   return {
     title,

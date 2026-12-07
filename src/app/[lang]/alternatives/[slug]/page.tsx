@@ -45,7 +45,7 @@ export async function generateMetadata({
     .map((alt) => alt.name)
     .join(", ");
   const title = `${t.alternatives.bestPrefix} ${tool.name} ${t.alternatives.alternativesInYearSuffix}`;
-  const description = `${alternatives.length} ${t.alternatives.alternativesToPrefix} ${tool.name}: ${topNames}.`;
+  const description = `${alternatives.length} ${t.alternatives.alternativesToPrefix} ${tool.name} (${t.categories[tool.category]} · ${tool.startingPrice}): ${topNames}. ${t.alternatives.hubSubtitle}`;
 
   return {
     title,

@@ -1,36 +1,40 @@
+"use client";
+
 import Link from "next/link";
-
-const DIRECTORY_LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Compare Tools", href: "/compare" },
-  { label: "Alternatives", href: "/alternatives" },
-] as const;
-
-const BEST_AI_LINKS = [
-  { label: "Best AI Writing Tools", href: "/best/ai-writing" },
-  { label: "Best AI Coding Tools", href: "/best/coding" },
-  { label: "Best AI Video Tools", href: "/best/video" },
-  { label: "Best AI Audio Tools", href: "/best/audio" },
-  { label: "Best AI Design Tools", href: "/best/design" },
-  { label: "Best Productivity AI", href: "/best/productivity" },
-  { label: "Best Marketing AI", href: "/best/marketing" },
-  { label: "Best Free AI Tools", href: "/best/free-ai-tools" },
-] as const;
-
-const EDITORIAL_LINKS = [
-  { label: "About Us", href: "/about" },
-  { label: "Contact Us", href: "/contact" },
-  { label: "Editorial Methodology", href: "/editorial-methodology" },
-  { label: "Affiliate Disclosure", href: "/affiliate-disclosure" },
-] as const;
-
-const LEGAL_LINKS = [
-  { label: "Privacy Policy", href: "/privacy-policy" },
-  { label: "Terms of Service", href: "/terms" },
-] as const;
+import { usePathname } from "next/navigation";
+import {
+  buildLocalizedPath,
+  getBestCategoryLabel,
+  getLocaleFromPath,
+  getTranslations,
+  localizeHref,
+  SUPPORTED_LOCALES,
+} from "@/lib/i18n";
+import { BEST_CATEGORY_SLUGS } from "@/lib/tools";
 
 export default function Footer() {
+  const pathname = usePathname() || "/";
+  const activeLocale = getLocaleFromPath(pathname);
+  const t = getTranslations(activeLocale);
   const currentYear = new Date().getFullYear();
+
+  const directoryLinks = [
+    { label: t.nav.home, href: localizeHref(activeLocale, "/") },
+    { label: t.nav.compare, href: localizeHref(activeLocale, "/compare") },
+    { label: t.nav.alternatives, href: localizeHref(activeLocale, "/alternatives") },
+  ];
+
+  const editorialLinks = [
+    { label: t.footer.aboutUs, href: "/about" },
+    { label: t.footer.contactUs, href: "/contact" },
+    { label: t.footer.editorialMethodology, href: "/editorial-methodology" },
+    { label: t.footer.affiliateDisclosure, href: "/affiliate-disclosure" },
+  ];
+
+  const legalLinks = [
+    { label: t.footer.privacyPolicy, href: "/privacy-policy" },
+    { label: t.footer.termsOfService, href: "/terms" },
+  ];
 
   return (
     <footer className="border-t border-zinc-200 bg-white text-zinc-700">
@@ -39,48 +43,78 @@ export default function Footer() {
           {/* Editorial Mission */}
           <div className="md:col-span-4">
             <Link
-              href="/"
+              href={localizeHref(activeLocale, "/")}
               className="inline-block whitespace-nowrap font-sans text-lg font-bold tracking-tight text-zinc-950"
             >
               productreviews<span className="text-blue-700">.</span>review
             </Link>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-zinc-600">
-              Independent reviews, pricing breakdowns, and side-by-side comparisons
-              of AI tools, SaaS platforms, and digital products for teams across
-              the US, UK, Canada, Europe, and Australia.
+              {t.footer.mission}
             </p>
             <p className="mt-4 text-xs leading-relaxed text-zinc-500">
-              Reader-supported publication. When you evaluate software through select
-              partner links, we may earn a commission at no extra cost to you.
+              {t.footer.disclosure}
             </p>
+
+            {/* Direct Crawl Links Across Global Editions */}
+            <div className="mt-5">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
+                {t.footer.editionsHeading}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2 text-xs">
+                {SUPPORTED_LOCALES.map((loc) => {
+                  const locT = getTranslations(loc);
+                  const active = loc === activeLocale;
+                  return (
+                    <Link
+                      key={loc}
+                      href={buildLocalizedPath(loc, pathname)}
+                      hrefLang={loc}
+                      className={`rounded border px-2 py-0.5 transition-colors ${
+                        active
+                          ? "border-blue-700 bg-blue-50 font-semibold text-blue-800"
+                          : "border-zinc-200 bg-[#FAF9F6] text-zinc-600 hover:border-zinc-400 hover:text-zinc-950"
+                      }`}
+                    >
+                      {locT.languageName}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Best AI Tools Rankings */}
           <div className="md:col-span-3">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-900">
-              Best AI Tools
+              {t.footer.bestAiHeading}
             </h2>
             <ul className="mt-4 space-y-2 text-sm">
-              {BEST_AI_LINKS.map((link) => (
-                <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-zinc-600 transition-colors hover:text-zinc-950"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              {BEST_CATEGORY_SLUGS.map((slug) => {
+                const label =
+                  slug === "free-ai-tools"
+                    ? getBestCategoryLabel(slug, activeLocale)
+                    : `${t.footer.bestPrefix} ${getBestCategoryLabel(slug, activeLocale)}`;
+                return (
+                  <li key={slug}>
+                    <Link
+                      href={localizeHref(activeLocale, `/best/${slug}`)}
+                      className="text-zinc-600 transition-colors hover:text-zinc-950"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </div>
 
           {/* Directory & Editorial */}
           <div className="md:col-span-3">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-900">
-              Directory &amp; Trust
+              {t.footer.directoryHeading}
             </h2>
             <ul className="mt-4 space-y-2 text-sm">
-              {DIRECTORY_LINKS.map((link) => (
+              {directoryLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -90,7 +124,7 @@ export default function Footer() {
                   </Link>
                 </li>
               ))}
-              {EDITORIAL_LINKS.map((link) => (
+              {editorialLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -106,10 +140,10 @@ export default function Footer() {
           {/* Legal */}
           <div className="md:col-span-2">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-widest text-zinc-900">
-              Legal
+              {t.footer.legalHeading}
             </h2>
             <ul className="mt-4 space-y-2.5 text-sm">
-              {LEGAL_LINKS.map((link) => (
+              {legalLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
@@ -124,16 +158,18 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-zinc-200/80 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center">
-          <p>&copy; {currentYear} productreviews.review. All rights reserved.</p>
+          <p>
+            &copy; {currentYear} productreviews.review. {t.footer.rightsReserved}
+          </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link href="/privacy-policy" className="hover:text-zinc-900">
-              Privacy Policy
+              {t.footer.privacyPolicy}
             </Link>
             <Link href="/terms" className="hover:text-zinc-900">
-              Terms of Service
+              {t.footer.termsOfService}
             </Link>
             <Link href="/affiliate-disclosure" className="hover:text-zinc-900">
-              Affiliate Disclosure
+              {t.footer.affiliateDisclosure}
             </Link>
           </div>
         </div>

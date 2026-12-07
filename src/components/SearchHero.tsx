@@ -20,33 +20,6 @@ interface TrendingChip {
   directLabel?: string;
 }
 
-const TRENDING_SEARCHES: TrendingChip[] = [
-  {
-    label: "ChatGPT vs Claude",
-    query: "ChatGPT Claude",
-    directBasePath: "/compare/chatgpt-vs-claude-ai",
-    directLabel: "ChatGPT vs Claude AI",
-  },
-  {
-    label: "Midjourney Alternatives",
-    query: "Midjourney Runway",
-    directBasePath: "/alternatives/midjourney",
-    directLabel: "Midjourney Alternatives",
-  },
-  {
-    label: "Best AI Coding Tools",
-    query: "Coding",
-  },
-  {
-    label: "Perplexity AI",
-    query: "Perplexity",
-  },
-  {
-    label: "AI Video Platforms",
-    query: "Video",
-  },
-];
-
 const STOP_WORDS = new Set([
   "best",
   "top",
@@ -68,6 +41,32 @@ export default function SearchHero({
   locale = "en",
 }: SearchHeroProps) {
   const t = getTranslations(locale);
+  const trendingSearches: TrendingChip[] = [
+    {
+      label: "ChatGPT vs Claude",
+      query: "ChatGPT Claude",
+      directBasePath: "/compare/chatgpt-vs-claude-ai",
+      directLabel: "ChatGPT vs Claude AI",
+    },
+    {
+      label: `${t.alternatives.alternativesToPrefix} Midjourney`,
+      query: "Midjourney Runway",
+      directBasePath: "/alternatives/midjourney",
+      directLabel: `${t.alternatives.alternativesToPrefix} Midjourney`,
+    },
+    {
+      label: `${t.nav.bestAiTools}: ${t.categories.Coding}`,
+      query: "Coding",
+    },
+    {
+      label: "Perplexity AI",
+      query: "Perplexity",
+    },
+    {
+      label: t.categories.Video,
+      query: "Video",
+    },
+  ];
   const [query, setQuery] = useState("");
   const [isOpen, setIsOpen] = useState(false);
   const [activeTrending, setActiveTrending] = useState<TrendingChip | null>(null);
@@ -266,7 +265,7 @@ export default function SearchHero({
             <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-zinc-400">
               {t.hero.trendingLabel}
             </span>
-            {TRENDING_SEARCHES.map((chip) => (
+            {trendingSearches.map((chip) => (
               <button
                 key={chip.label}
                 type="button"

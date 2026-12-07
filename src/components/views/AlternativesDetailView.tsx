@@ -35,14 +35,14 @@ export default function AlternativesDetailView({
 
   const faqs = [
     {
-      question: `${tool.name} — ${t.alternatives.topAlternativeBadge} (${t.alternatives.pricingCol}: Free / Freemium)?`,
+      question: `${tool.name} — ${t.alternatives.freeOrFreemiumQuestionSuffix}`,
       answer:
         freemiumAlts.length > 0
           ? `${freemiumAlts[0].name} (${freemiumAlts[0].rating.toFixed(1)}/10, ${freemiumAlts[0].pricingModel}, ${freemiumAlts[0].startingPrice}): ${freemiumAlts[0].bestFor}`
           : `${alternatives[0]?.name ?? tool.name} (${alternatives[0]?.startingPrice ?? tool.startingPrice}): ${alternatives[0]?.bestFor ?? tool.bestFor}`,
     },
     {
-      question: `${tool.name} — ${t.alternatives.ratingCol} Winner?`,
+      question: `${tool.name} — ${t.alternatives.highestRatedQuestionSuffix}`,
       answer: highestRatedAlt
         ? `${highestRatedAlt.name}: ${highestRatedAlt.rating.toFixed(1)}/10 (${highestRatedAlt.pricingModel}, ${highestRatedAlt.startingPrice}).`
         : `${tool.name}: ${tool.rating.toFixed(1)}/10.`,

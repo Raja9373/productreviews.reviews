@@ -22,8 +22,10 @@ import {
 } from "@/lib/i18n";
 import {
   getAlternativeTools,
+  getBrowseToolsForReview,
   getCategorySlug,
   getComparisonSlug,
+  getPopularComparisonsForTool,
   getToolLastVerified,
   type Tool,
   type ToolCategory,
@@ -63,6 +65,8 @@ function getRatingCount(tool: Tool): number {
 export default function ReviewView({ tool, locale }: ReviewViewProps) {
   const t = getTranslations(locale);
   const alternatives = getAlternativeTools(tool.slug);
+  const popularComparisons = getPopularComparisonsForTool(tool.slug, 9);
+  const browseTools = getBrowseToolsForReview(tool, 12);
   const categorySlug = getCategorySlug(tool.category);
   const localizedPath = localizeHref(locale, `/review/${tool.slug}`);
   const canonicalUrl = `${SITE_URL}${localizedPath}`;
@@ -606,6 +610,138 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
           </div>
         </aside>
       </div>
+
+      {/* Structured Internal Link Hub: Popular Comparisons */}
+      {popularComparisons.length > 0 && (
+        <section
+          aria-labelledby="review-popular-comparisons-heading"
+          className="mt-12 border-t border-zinc-200 pt-10"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+                {t.review.popularComparisonsEyebrow}
+              </p>
+              <h2
+                id="review-popular-comparisons-heading"
+                className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
+              >
+                {t.review.popularComparisonsHeading}
+              </h2>
+            </div>
+            <Link
+              href={localizeHref(locale, "/compare")}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
+            >
+              {t.compare.allComparisons}
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {popularComparisons.map((pair) => (
+              <Link
+                key={pair.slug}
+                href={localizeHref(locale, `/compare/${pair.slug}`)}
+                className="group flex items-center justify-between border border-zinc-200 bg-white px-4 py-3.5 transition-colors hover:border-blue-700"
+              >
+                <div className="min-w-0 pr-3">
+                  <div className="truncate text-sm font-semibold text-zinc-950 group-hover:text-blue-700">
+                    {pair.toolA.name} vs {pair.toolB.name}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+                    {pair.toolA.rating.toFixed(1)}/10 ({pair.toolA.startingPrice}) vs{" "}
+                    {pair.toolB.rating.toFixed(1)}/10 ({pair.toolB.startingPrice})
+                  </div>
+                </div>
+                <GitCompareArrows
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-blue-700"
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Structured Internal Link Hub: Browse by Tool */}
+      <section
+        aria-labelledby="review-browse-by-tool-heading"
+        className="mt-12 border-t border-zinc-200 pt-10"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+              {t.review.browseByToolEyebrow}
+            </p>
+            <h2
+              id="review-browse-by-tool-heading"
+              className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
+            >
+              {t.review.browseByToolHeading} · {t.categories[tool.category]}
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
+            <Link
+              href={localizeHref(locale, `/best/${categorySlug}`)}
+              className="text-zinc-700 hover:text-zinc-950 hover:underline"
+            >
+              {t.review.exploreCategoryRankings}: {t.categories[tool.category]}
+            </Link>
+            <Link
+              href={localizeHref(locale, "/")}
+              className="inline-flex items-center gap-1.5 text-blue-700 hover:underline"
+            >
+              {t.review.browseAllToolsCta}
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {browseTools.map((item) => (
+            <div
+              key={item.slug}
+              className="flex flex-col justify-between border border-zinc-200 bg-white p-4"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-mono uppercase tracking-wider text-zinc-500">
+                    {t.categories[item.category]}
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums text-emerald-800">
+                    {item.rating.toFixed(1)}/10
+                  </span>
+                </div>
+                <Link
+                  href={localizeHref(locale, `/review/${item.slug}`)}
+                  className="mt-1.5 block font-serif text-base font-semibold text-zinc-950 hover:text-blue-700"
+                >
+                  {item.name}
+                </Link>
+                <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+                  {item.pricingModel} · {item.startingPrice}
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs">
+                <Link
+                  href={localizeHref(locale, `/review/${item.slug}`)}
+                  className="font-semibold text-blue-700 hover:underline"
+                >
+                  {t.directory.readReview}
+                </Link>
+                <Link
+                  href={localizeHref(locale, `/alternatives/${item.slug}`)}
+                  className="text-zinc-500 hover:text-zinc-950 hover:underline"
+                >
+                  {t.directory.alternatives}
+                </Link>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
     </article>
   );
 }

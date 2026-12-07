@@ -40,7 +40,7 @@ export async function generateMetadata({
   const t = getTranslations(lang);
   const basePath = `/review/${tool.slug}`;
   const title = `${tool.name} ${t.review.reviewSuffix} (2026) · ${tool.startingPrice}`;
-  const description = `${tool.name} (${tool.rating.toFixed(1)}/10): ${tool.shortDescription}`;
+  const description = `${tool.name} ${t.review.reviewSuffix} (${t.categories[tool.category]} · ${tool.rating.toFixed(1)}/10 · ${tool.pricingModel} ${t.review.startsAtLabel} ${tool.startingPrice}) — ${t.review.handsOnHeading}: ${tool.shortDescription}`;
 
   return {
     title,

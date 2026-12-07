@@ -85,6 +85,23 @@ export interface UITranslations {
     categories: string;
     compare: string;
     alternatives: string;
+    edition: string;
+  };
+  footer: {
+    mission: string;
+    disclosure: string;
+    bestAiHeading: string;
+    directoryHeading: string;
+    legalHeading: string;
+    editionsHeading: string;
+    aboutUs: string;
+    contactUs: string;
+    editorialMethodology: string;
+    affiliateDisclosure: string;
+    privacyPolicy: string;
+    termsOfService: string;
+    rightsReserved: string;
+    bestPrefix: string;
   };
   langBanner: {
     message: string;
@@ -204,6 +221,12 @@ export interface UITranslations {
     editorialLabel: string;
     clearLabel: string;
     clickToSave: string;
+    popularComparisonsEyebrow: string;
+    popularComparisonsHeading: string;
+    browseByToolEyebrow: string;
+    browseByToolHeading: string;
+    browseAllToolsCta: string;
+    exploreCategoryRankings: string;
   };
   compare: {
     hubEyebrow: string;
@@ -222,6 +245,20 @@ export interface UITranslations {
     overallWinnerEyebrow: string;
     tieBreakerEyebrow: string;
     readReviewPrefix: string;
+    priceDeltaEyebrow: string;
+    priceDeltaHeading: string;
+    freeTierLabel: string;
+    paidOnlyLabel: string;
+    freeTrialLabel: string;
+    featureDiffEyebrow: string;
+    featureDiffHeading: string;
+    featureDiffSubtitle: string;
+    capabilityCol: string;
+    sharedBadge: string;
+    uniqueBadge: string;
+    sharedLabel: string;
+    uniqueCountSuffix: string;
+    notIncludedLabel: string;
     specMatrixEyebrow: string;
     specMatrixHeading: string;
     criteriaCol: string;
@@ -239,8 +276,11 @@ export interface UITranslations {
     nextStepsEyebrow: string;
     whichShouldYouPick: string;
     chooseIfPrefix: string;
+    chooseIfSuffix: string;
     visitPrefix: string;
     fullReview: string;
+    faqEyebrow: string;
+    faqHeading: string;
     relatedComparisons: string;
     allComparisons: string;
   };
@@ -277,6 +317,8 @@ export interface UITranslations {
     visitWebsite: string;
     faqEyebrow: string;
     commonQuestionsPrefix: string;
+    freeOrFreemiumQuestionSuffix: string;
+    highestRatedQuestionSuffix: string;
   };
 }
 
@@ -291,6 +333,25 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       categories: "Categories",
       compare: "Compare",
       alternatives: "Alternatives",
+      edition: "Edition",
+    },
+    footer: {
+      mission:
+        "Independent reviews, pricing breakdowns, and side-by-side comparisons of AI tools, SaaS platforms, and digital products for teams across the US, UK, Canada, Europe, and Australia.",
+      disclosure:
+        "Reader-supported publication. When you evaluate software through select partner links, we may earn a commission at no extra cost to you.",
+      bestAiHeading: "Best AI Tools",
+      directoryHeading: "Directory & Trust",
+      legalHeading: "Legal",
+      editionsHeading: "Global Editions",
+      aboutUs: "About Us",
+      contactUs: "Contact Us",
+      editorialMethodology: "Editorial Methodology",
+      affiliateDisclosure: "Affiliate Disclosure",
+      privacyPolicy: "Privacy Policy",
+      termsOfService: "Terms of Service",
+      rightsReserved: "All rights reserved.",
+      bestPrefix: "Best",
     },
     langBanner: {
       message: "This page is available in English",
@@ -424,6 +485,12 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       editorialLabel: "Editorial",
       clearLabel: "Clear",
       clickToSave: "Click any score to save locally.",
+      popularComparisonsEyebrow: "Head-to-Head Matchups",
+      popularComparisonsHeading: "Popular Comparisons",
+      browseByToolEyebrow: "Directory Cluster",
+      browseByToolHeading: "Browse by Tool",
+      browseAllToolsCta: "All 100 Reviewed Tools",
+      exploreCategoryRankings: "Full 2026 Rankings",
     },
     compare: {
       hubEyebrow: "Side-by-Side Comparison Engine",
@@ -444,6 +511,21 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       overallWinnerEyebrow: "Overall Editorial Winner",
       tieBreakerEyebrow: "Editorial Verdict · Tie-Breaker",
       readReviewPrefix: "Read review",
+      priceDeltaEyebrow: "Price & Free-Tier Delta",
+      priceDeltaHeading: "Starting Cost & Free Plan Comparison",
+      freeTierLabel: "Permanent Free Tier ($0/mo)",
+      paidOnlyLabel: "Paid Entry Only",
+      freeTrialLabel: "Free Trial Available",
+      featureDiffEyebrow: "Capability Diff Matrix",
+      featureDiffHeading: "Feature-by-Feature Capability Diff",
+      featureDiffSubtitle:
+        "Deterministic breakdown separating overlapping workflow areas from features exclusive to each platform.",
+      capabilityCol: "Capability / Area",
+      sharedBadge: "Shared Area",
+      uniqueBadge: "Unique",
+      sharedLabel: "Shared Areas",
+      uniqueCountSuffix: "unique features",
+      notIncludedLabel: "Not listed as core feature",
       specMatrixEyebrow: "Specification Matrix",
       specMatrixHeading: "Side-by-Side Feature, Pricing & Verdict Table",
       criteriaCol: "Criteria",
@@ -458,11 +540,14 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       costBreakdownEyebrow: "Cost Breakdown",
       pricingShowdownPrefix: "Pricing Tiers Showdown",
       plansSuffix: "Plans",
-      nextStepsEyebrow: "Next Steps",
+      nextStepsEyebrow: "Decision Guide",
       whichShouldYouPick: "Which Platform Should You Pick?",
       chooseIfPrefix: "Choose",
+      chooseIfSuffix: "if...",
       visitPrefix: "Visit",
       fullReview: "Full Review",
+      faqEyebrow: "Comparison FAQ",
+      faqHeading: "Frequently Asked Comparison Questions",
       relatedComparisons: "Related Head-to-Head Comparisons",
       allComparisons: "All comparisons",
     },
@@ -500,6 +585,8 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       visitWebsite: "Visit Website",
       faqEyebrow: "FAQ",
       commonQuestionsPrefix: "Common Questions About",
+      freeOrFreemiumQuestionSuffix: "Best Free or Freemium Alternative?",
+      highestRatedQuestionSuffix: "Highest-Rated Competitor?",
     },
   },
   es: {
@@ -512,6 +599,25 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       categories: "Categorías",
       compare: "Comparar",
       alternatives: "Alternativas",
+      edition: "Edición",
+    },
+    footer: {
+      mission:
+        "Reseñas independientes, análisis de precios y comparativas cara a cara de herramientas de IA y plataformas SaaS para equipos en España, Latinoamérica, EE. UU. y Europa.",
+      disclosure:
+        "Publicación financiada por lectores. Al evaluar software mediante enlaces de socios seleccionados podemos recibir una comisión sin coste adicional.",
+      bestAiHeading: "Mejores Herramientas IA",
+      directoryHeading: "Directorio y Confianza",
+      legalHeading: "Legal",
+      editionsHeading: "Ediciones Globales",
+      aboutUs: "Sobre Nosotros",
+      contactUs: "Contacto",
+      editorialMethodology: "Metodología Editorial",
+      affiliateDisclosure: "Divulgación de Afiliados",
+      privacyPolicy: "Política de Privacidad",
+      termsOfService: "Términos de Servicio",
+      rightsReserved: "Todos los derechos reservados.",
+      bestPrefix: "Mejores IA de",
     },
     langBanner: {
       message: "Esta página está disponible en Español",
@@ -645,6 +751,12 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       editorialLabel: "Editorial",
       clearLabel: "Borrar",
       clickToSave: "Haz clic en una puntuación para guardarla.",
+      popularComparisonsEyebrow: "Duelos Directos",
+      popularComparisonsHeading: "Comparativas Populares",
+      browseByToolEyebrow: "Explorar Directorio",
+      browseByToolHeading: "Explorar por Herramienta",
+      browseAllToolsCta: "Las 100 Herramientas Analizadas",
+      exploreCategoryRankings: "Rankings Completos 2026",
     },
     compare: {
       hubEyebrow: "Motor de Comparación",
@@ -665,6 +777,21 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       overallWinnerEyebrow: "Ganador Editorial General",
       tieBreakerEyebrow: "Empate Editorial · Criterio de Elección",
       readReviewPrefix: "Leer reseña",
+      priceDeltaEyebrow: "Diferencia de Precio y Plan Gratis",
+      priceDeltaHeading: "Comparativa de Coste Inicial y Acceso Gratuito",
+      freeTierLabel: "Plan Gratuito Permanente ($0/mes)",
+      paidOnlyLabel: "Solo Planes de Pago",
+      freeTrialLabel: "Prueba Gratuita Disponible",
+      featureDiffEyebrow: "Matriz de Diferencias",
+      featureDiffHeading: "Diferencias de Funciones Cara a Cara",
+      featureDiffSubtitle:
+        "Desglose determinista que separa capacidades compartidas de funciones exclusivas de cada plataforma.",
+      capabilityCol: "Capacidad / Área",
+      sharedBadge: "Compartida",
+      uniqueBadge: "Exclusiva",
+      sharedLabel: "Áreas Compartidas",
+      uniqueCountSuffix: "funciones exclusivas",
+      notIncludedLabel: "No incluida como función principal",
       specMatrixEyebrow: "Tabla de Especificaciones",
       specMatrixHeading: "Comparativa de Funciones, Precios y Veredicto",
       criteriaCol: "Criterio",
@@ -679,11 +806,14 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       costBreakdownEyebrow: "Desglose de Costes",
       pricingShowdownPrefix: "Comparativa de Planes y Precios",
       plansSuffix: "Planes",
-      nextStepsEyebrow: "Siguiente Paso",
+      nextStepsEyebrow: "Guía de Decisión",
       whichShouldYouPick: "¿Qué Plataforma Deberías Elegir?",
       chooseIfPrefix: "Elige",
+      chooseIfSuffix: "si...",
       visitPrefix: "Visitar",
       fullReview: "Reseña Completa",
+      faqEyebrow: "Preguntas Frecuentes",
+      faqHeading: "Dudas Frecuentes de esta Comparativa",
       relatedComparisons: "Comparativas Relacionadas",
       allComparisons: "Todas las comparativas",
     },
@@ -721,6 +851,8 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       visitWebsite: "Visitar Sitio Web",
       faqEyebrow: "Preguntas Frecuentes",
       commonQuestionsPrefix: "Dudas Frecuentes sobre Alternativas a",
+      freeOrFreemiumQuestionSuffix: "¿Cuál es la mejor alternativa gratuita o freemium?",
+      highestRatedQuestionSuffix: "¿Cuál es el competidor mejor valorado?",
     },
   },
   de: {
@@ -733,6 +865,25 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       categories: "Kategorien",
       compare: "Vergleichen",
       alternatives: "Alternativen",
+      edition: "Ausgabe",
+    },
+    footer: {
+      mission:
+        "Unabhängige Testberichte, Tarifanalysen und direkte Vergleiche von KI-Tools und SaaS-Plattformen für Teams in Deutschland, Österreich, der Schweiz und weltweit.",
+      disclosure:
+        "Lesergestützte Publikation. Wenn Sie Software über ausgewählte Partnerlinks testen, erhalten wir möglicherweise eine Provision ohne Mehrkosten.",
+      bestAiHeading: "Beste KI-Tools",
+      directoryHeading: "Verzeichnis & Transparenz",
+      legalHeading: "Rechtliches",
+      editionsHeading: "Sprachausgaben",
+      aboutUs: "Über uns",
+      contactUs: "Kontakt",
+      editorialMethodology: "Testmethodik",
+      affiliateDisclosure: "Affiliate-Hinweis",
+      privacyPolicy: "Datenschutz",
+      termsOfService: "Nutzungsbedingungen",
+      rightsReserved: "Alle Rechte vorbehalten.",
+      bestPrefix: "Beste KI-Tools:",
     },
     langBanner: {
       message: "Diese Seite ist auf Deutsch verfügbar",
@@ -866,6 +1017,12 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       editorialLabel: "Redaktion",
       clearLabel: "Zurücksetzen",
       clickToSave: "Zum lokalen Speichern Wertung anklicken.",
+      popularComparisonsEyebrow: "Direktduelle",
+      popularComparisonsHeading: "Beliebte Vergleiche",
+      browseByToolEyebrow: "Verzeichnis-Cluster",
+      browseByToolHeading: "Nach Tool entdecken",
+      browseAllToolsCta: "Alle 100 geprüften Tools",
+      exploreCategoryRankings: "Alle Rankings 2026",
     },
     compare: {
       hubEyebrow: "Direktvergleich-Engine",
@@ -886,6 +1043,21 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       overallWinnerEyebrow: "Gesamtsieger der Redaktion",
       tieBreakerEyebrow: "Gleichstand · Entscheidungshilfe",
       readReviewPrefix: "Testbericht lesen",
+      priceDeltaEyebrow: "Preis- & Free-Tarif-Differenz",
+      priceDeltaHeading: "Einstiegspreis & Gratis-Tarif im Vergleich",
+      freeTierLabel: "Dauerhafter Free-Tarif ($0/Monat)",
+      paidOnlyLabel: "Nur kostenpflichtige Tarife",
+      freeTrialLabel: "Kostenlose Testphase verfügbar",
+      featureDiffEyebrow: "Funktions-Diff-Matrix",
+      featureDiffHeading: "Funktionsvergleich im Detail",
+      featureDiffSubtitle:
+        "Datenbasierte Übersicht über gemeinsame Workflow-Bereiche sowie exklusive Funktionen jeder Plattform.",
+      capabilityCol: "Funktion / Bereich",
+      sharedBadge: "Gemeinsam",
+      uniqueBadge: "Exklusiv",
+      sharedLabel: "Gemeinsame Bereiche",
+      uniqueCountSuffix: "exklusive Funktionen",
+      notIncludedLabel: "Nicht als Kernfunktion gelistet",
       specMatrixEyebrow: "Vergleichsmatrix",
       specMatrixHeading: "Funktionen, Preise & Fazit im Direktvergleich",
       criteriaCol: "Kriterium",
@@ -900,11 +1072,14 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       costBreakdownEyebrow: "Tarifvergleich",
       pricingShowdownPrefix: "Preise & Pläne im Vergleich",
       plansSuffix: "Tarife",
-      nextStepsEyebrow: "Empfehlung",
+      nextStepsEyebrow: "Entscheidungshilfe",
       whichShouldYouPick: "Welche Plattform passt besser?",
       chooseIfPrefix: "Wählen Sie",
+      chooseIfSuffix: ", wenn...",
       visitPrefix: "Zu",
       fullReview: "Kompletter Test",
+      faqEyebrow: "Vergleichs-FAQ",
+      faqHeading: "Häufige Fragen zu diesem Vergleich",
       relatedComparisons: "Ähnliche Direktvergleiche",
       allComparisons: "Alle Vergleiche",
     },
@@ -942,6 +1117,8 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       visitWebsite: "Website öffnen",
       faqEyebrow: "FAQ",
       commonQuestionsPrefix: "Häufige Fragen zu Alternativen für",
+      freeOrFreemiumQuestionSuffix: "Beste kostenlose oder Freemium-Alternative?",
+      highestRatedQuestionSuffix: "Bestbewerteter Konkurrent?",
     },
   },
   fr: {
@@ -954,6 +1131,25 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       categories: "Catégories",
       compare: "Comparer",
       alternatives: "Alternatives",
+      edition: "Édition",
+    },
+    footer: {
+      mission:
+        "Tests indépendants, analyses tarifaires et comparatifs directs d'outils IA et plateformes SaaS pour les équipes en France, Europe, Canada et à l'international.",
+      disclosure:
+        "Publication soutenue par ses lecteurs. Lorsque vous testez un logiciel via nos liens partenaires, nous pouvons percevoir une commission sans surcoût.",
+      bestAiHeading: "Meilleurs Outils IA",
+      directoryHeading: "Annuaire & Confiance",
+      legalHeading: "Mentions Légales",
+      editionsHeading: "Éditions Internationales",
+      aboutUs: "À Propos",
+      contactUs: "Contact",
+      editorialMethodology: "Méthodologie Éditoriale",
+      affiliateDisclosure: "Transparence Affiliation",
+      privacyPolicy: "Confidentialité",
+      termsOfService: "Conditions d'Utilisation",
+      rightsReserved: "Tous droits réservés.",
+      bestPrefix: "Meilleurs Outils",
     },
     langBanner: {
       message: "Cette page est disponible en Français",
@@ -1087,6 +1283,12 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       editorialLabel: "Éditorial",
       clearLabel: "Effacer",
       clickToSave: "Cliquez sur une note pour l'enregistrer localement.",
+      popularComparisonsEyebrow: "Duels Populaires",
+      popularComparisonsHeading: "Comparatifs Populaires",
+      browseByToolEyebrow: "Maillage Annuaire",
+      browseByToolHeading: "Explorer par Outil",
+      browseAllToolsCta: "Les 100 Outils Évalués",
+      exploreCategoryRankings: "Classements Complets 2026",
     },
     compare: {
       hubEyebrow: "Moteur de Comparaison",
@@ -1107,6 +1309,21 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       overallWinnerEyebrow: "Meilleur Choix Éditorial",
       tieBreakerEyebrow: "Égalité Éditoriale · Critère de Choix",
       readReviewPrefix: "Lire le test",
+      priceDeltaEyebrow: "Écart Tarifaire & Offre Gratuite",
+      priceDeltaHeading: "Comparaison du Prix de Départ & Accès Gratuit",
+      freeTierLabel: "Forfait Gratuit Permanent ($0/mois)",
+      paidOnlyLabel: "Abonnement Payant Uniquement",
+      freeTrialLabel: "Essai Gratuit Disponible",
+      featureDiffEyebrow: "Matrice de Différences",
+      featureDiffHeading: "Comparatif Fonctionnalité par Fonctionnalité",
+      featureDiffSubtitle:
+        "Analyse déterministe distinguant les capacités communes des fonctionnalités propres à chaque plateforme.",
+      capabilityCol: "Capacité / Domaine",
+      sharedBadge: "Commune",
+      uniqueBadge: "Exclusif",
+      sharedLabel: "Domaines Communs",
+      uniqueCountSuffix: "atouts exclusifs",
+      notIncludedLabel: "Non listé comme fonction principale",
       specMatrixEyebrow: "Matrice Comparative",
       specMatrixHeading: "Tableau Comparatif des Fonctionnalités et Tarifs",
       criteriaCol: "Critère",
@@ -1121,11 +1338,14 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       costBreakdownEyebrow: "Analyse des Tarifs",
       pricingShowdownPrefix: "Duel des Formules Tarifaires",
       plansSuffix: "Formules",
-      nextStepsEyebrow: "Recommandation",
+      nextStepsEyebrow: "Guide de Décision",
       whichShouldYouPick: "Quelle Plateforme Choisir ?",
       chooseIfPrefix: "Choisissez",
+      chooseIfSuffix: "si...",
       visitPrefix: "Visiter",
       fullReview: "Test Complet",
+      faqEyebrow: "FAQ Comparatif",
+      faqHeading: "Questions Fréquentes sur ce Duel",
       relatedComparisons: "Comparatifs Associés",
       allComparisons: "Tous les comparatifs",
     },
@@ -1163,6 +1383,8 @@ const DICTIONARY: Record<Locale, UITranslations> = {
       visitWebsite: "Visiter le Site",
       faqEyebrow: "FAQ",
       commonQuestionsPrefix: "Questions Fréquentes sur les Alternatives à",
+      freeOrFreemiumQuestionSuffix: "Meilleure alternative gratuite ou freemium ?",
+      highestRatedQuestionSuffix: "Concurrent le mieux noté ?",
     },
   },
 };

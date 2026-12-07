@@ -4,12 +4,16 @@ import {
   ArrowRight,
   Award,
   Check,
+  ChevronDown,
   ChevronRight,
+  DollarSign,
   ExternalLink,
   GitCompareArrows,
+  Minus,
   ShieldCheck,
   Star,
 } from "lucide-react";
+import { buildComparisonAnalysis } from "@/lib/compareAnalytics";
 import {
   formatVerifiedMonthYear,
   getTranslations,
@@ -19,7 +23,7 @@ import {
 } from "@/lib/i18n";
 import {
   getAllComparisonPairs,
-  getComparisonSlug,
+  getCategorySlug,
   getLatestVerifiedDate,
   type Tool,
 } from "@/lib/tools";
@@ -65,29 +69,13 @@ export default function CompareDetailView({
   locale,
 }: CompareDetailViewProps) {
   const t = getTranslations(locale);
-  const canonicalSlug = getComparisonSlug(tool1.slug, tool2.slug);
+  const canonicalSlug = `${[tool1.slug, tool2.slug].sort().join("-vs-")}`;
   const canonicalUrl = `${SITE_URL}${localizeHref(locale, `/compare/${canonicalSlug}`)}`;
   const verdict = getWinnerVerdict(tool1, tool2);
   const verifiedDate = getLatestVerifiedDate(tool1, tool2);
   const verifiedMonthYear = formatVerifiedMonthYear(verifiedDate, locale);
-
-  const comparisonFaqs = [
-    {
-      question: `${tool1.name} vs ${tool2.name}: ${t.compare.ratingRow}?`,
-      answer:
-        tool1.rating === tool2.rating
-          ? `${tool1.name} & ${tool2.name}: ${tool1.rating.toFixed(1)}/10.`
-          : `${verdict.winner.name}: ${verdict.winner.rating.toFixed(1)}/10 vs ${verdict.runnerUp.name}: ${verdict.runnerUp.rating.toFixed(1)}/10.`,
-    },
-    {
-      question: `${tool1.name} vs ${tool2.name}: ${t.compare.startingPriceRow}?`,
-      answer: `${tool1.name} (${tool1.pricingModel}, ${tool1.startingPrice}) vs ${tool2.name} (${tool2.pricingModel}, ${tool2.startingPrice}).`,
-    },
-    {
-      question: `${tool1.name} vs ${tool2.name}: ${t.compare.bestForRow}?`,
-      answer: `${tool1.name}: ${tool1.bestFor} ${tool2.name}: ${tool2.bestFor}`,
-    },
-  ];
+  const analysis = buildComparisonAnalysis(tool1, tool2, locale);
+  const { priceDelta, featureDiff, chooseTool1, chooseTool2, faqs } = analysis;
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -120,7 +108,7 @@ export default function CompareDetailView({
         "@type": "FAQPage",
         "@id": `${canonicalUrl}#faq`,
         inLanguage: locale,
-        mainEntity: comparisonFaqs.map((faq) => ({
+        mainEntity: faqs.map((faq) => ({
           "@type": "Question",
           name: faq.question,
           acceptedAnswer: {
@@ -142,6 +130,15 @@ export default function CompareDetailView({
           pair.toolB.slug === tool2.slug)
     )
     .slice(0, 6);
+
+  const uniqueCategoryLinks = Array.from(
+    new Map(
+      [tool1.category, tool2.category].map((cat) => [
+        getCategorySlug(cat),
+        { slug: getCategorySlug(cat), label: t.categories[cat] },
+      ])
+    ).values()
+  );
 
   return (
     <article className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
@@ -208,7 +205,10 @@ export default function CompareDetailView({
 
         {/* Side-by-Side Score Cards */}
         <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
-          {[tool1, tool2].map((tool) => {
+          {[
+            { tool: tool1, free: priceDelta.free1 },
+            { tool: tool2, free: priceDelta.free2 },
+          ].map(({ tool, free }) => {
             const isWinner = !verdict.isTie && verdict.winner.slug === tool.slug;
             return (
               <div
@@ -246,18 +246,36 @@ export default function CompareDetailView({
                   </div>
 
                   <p className="mt-2 text-sm text-zinc-600">{tool.tagline}</p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="rounded border border-zinc-200 bg-white px-2 py-0.5 font-mono text-[11px] text-zinc-700">
+                      {free.hasFreePlan
+                        ? t.compare.freeTierLabel
+                        : free.hasFreeTrial
+                          ? t.compare.freeTrialLabel
+                          : t.compare.paidOnlyLabel}
+                    </span>
+                  </div>
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200/80 pt-3 text-xs">
                   <span className="font-mono font-medium tabular-nums text-zinc-900">
                     {t.review.startsAtLabel} {tool.startingPrice}
                   </span>
-                  <Link
-                    href={localizeHref(locale, `/review/${tool.slug}`)}
-                    className="font-semibold text-blue-700 hover:underline"
-                  >
-                    {t.compare.readReviewPrefix} ({tool.name})
-                  </Link>
+                  <div className="flex items-center gap-3">
+                    <Link
+                      href={localizeHref(locale, `/alternatives/${tool.slug}`)}
+                      className="font-medium text-zinc-600 hover:text-zinc-950 hover:underline"
+                    >
+                      {t.nav.alternatives}
+                    </Link>
+                    <Link
+                      href={localizeHref(locale, `/review/${tool.slug}`)}
+                      className="font-semibold text-blue-700 hover:underline"
+                    >
+                      {t.compare.readReviewPrefix} ({tool.name})
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
@@ -281,7 +299,140 @@ export default function CompareDetailView({
             {verdict.summary}
           </p>
         </div>
+
+        {/* Exact Starting Price Delta & Free-Tier Availability Contrast */}
+        <div className="mt-4 border border-blue-200/80 bg-blue-50/40 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-widest text-blue-800">
+              <DollarSign aria-hidden="true" className="h-4 w-4" />
+              <span>{t.compare.priceDeltaEyebrow}</span>
+            </div>
+            <span className="rounded border border-blue-200 bg-white px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-blue-900">
+              {priceDelta.savingsBadge}
+            </span>
+          </div>
+
+          <h2 className="mt-2 font-serif text-lg font-semibold text-zinc-950 sm:text-xl">
+            {priceDelta.headline}
+          </h2>
+          <p className="mt-1.5 text-sm leading-relaxed text-zinc-700">
+            {priceDelta.annualComparisonNote}
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-zinc-700">
+            {priceDelta.freeTierContrast}
+          </p>
+        </div>
       </header>
+
+      {/* Feature-by-Feature Capability Diff Table */}
+      <section aria-labelledby="feature-diff-heading" className="mt-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+              {t.compare.featureDiffEyebrow}
+            </p>
+            <h2
+              id="feature-diff-heading"
+              className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
+            >
+              {t.compare.featureDiffHeading}
+            </h2>
+            <p className="mt-1.5 max-w-3xl text-sm text-zinc-600">
+              {t.compare.featureDiffSubtitle}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] tabular-nums">
+            <span className="rounded border border-zinc-200 bg-white px-2.5 py-1 text-zinc-700">
+              {featureDiff.sharedCount} {t.compare.sharedLabel}
+            </span>
+            <span className="rounded border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-800">
+              {tool1.name}: {featureDiff.uniqueACount} {t.compare.uniqueCountSuffix}
+            </span>
+            <span className="rounded border border-blue-200 bg-blue-50 px-2.5 py-1 text-blue-800">
+              {tool2.name}: {featureDiff.uniqueBCount} {t.compare.uniqueCountSuffix}
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-5 overflow-x-auto border border-zinc-200 bg-white">
+          <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+            <thead>
+              <tr className="border-b border-zinc-200 bg-[#FAF9F6]">
+                <th className="w-56 px-5 py-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                  {t.compare.capabilityCol}
+                </th>
+                <th className="w-1/2 border-l border-zinc-200 px-5 py-3.5 font-serif text-base font-semibold text-zinc-950">
+                  {tool1.name}
+                </th>
+                <th className="w-1/2 border-l border-zinc-200 px-5 py-3.5 font-serif text-base font-semibold text-zinc-950">
+                  {tool2.name}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-200">
+              {featureDiff.rows.map((row) => (
+                <tr key={row.id} className="hover:bg-[#FAF9F6]/60">
+                  <th className="bg-[#FAF9F6]/60 px-5 py-3.5 align-top font-medium text-zinc-800">
+                    <div className="text-xs font-semibold text-zinc-900">
+                      {row.topic}
+                    </div>
+                    <span
+                      className={`mt-1 inline-block rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${
+                        row.kind === "shared"
+                          ? "border border-zinc-200 bg-white text-zinc-600"
+                          : row.kind === "uniqueA"
+                            ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+                            : "border border-blue-200 bg-blue-50 text-blue-800"
+                      }`}
+                    >
+                      {row.kind === "shared"
+                        ? t.compare.sharedBadge
+                        : `${t.compare.uniqueBadge} · ${
+                            row.kind === "uniqueA" ? tool1.name : tool2.name
+                          }`}
+                    </span>
+                  </th>
+
+                  <td className="border-l border-zinc-200 px-5 py-3.5 align-top">
+                    {row.toolAValue ? (
+                      <div className="flex items-start gap-2 text-zinc-800">
+                        <Check
+                          aria-hidden="true"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                        />
+                        <span>{row.toolAValue}</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-xs text-zinc-400">
+                        <Minus aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                        <span>{t.compare.notIncludedLabel}</span>
+                      </div>
+                    )}
+                  </td>
+
+                  <td className="border-l border-zinc-200 px-5 py-3.5 align-top">
+                    {row.toolBValue ? (
+                      <div className="flex items-start gap-2 text-zinc-800">
+                        <Check
+                          aria-hidden="true"
+                          className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700"
+                        />
+                        <span>{row.toolBValue}</span>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2 text-xs text-zinc-400">
+                        <Minus aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+                        <span>{t.compare.notIncludedLabel}</span>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       {/* Side-by-Side Feature & Pricing Comparison Table */}
       <section aria-labelledby="comparison-table-heading" className="mt-10">
@@ -316,10 +467,20 @@ export default function CompareDetailView({
                   {t.compare.categoryRow}
                 </th>
                 <td className="border-l border-zinc-200 px-5 py-4 text-zinc-900">
-                  {t.categories[tool1.category]}
+                  <Link
+                    href={localizeHref(locale, `/best/${getCategorySlug(tool1.category)}`)}
+                    className="font-medium text-blue-700 hover:underline"
+                  >
+                    {t.categories[tool1.category]}
+                  </Link>
                 </td>
                 <td className="border-l border-zinc-200 px-5 py-4 text-zinc-900">
-                  {t.categories[tool2.category]}
+                  <Link
+                    href={localizeHref(locale, `/best/${getCategorySlug(tool2.category)}`)}
+                    className="font-medium text-blue-700 hover:underline"
+                  >
+                    {t.categories[tool2.category]}
+                  </Link>
                 </td>
               </tr>
 
@@ -541,7 +702,7 @@ export default function CompareDetailView({
         </div>
       </section>
 
-      {/* Final Recommendation & Dual CTAs */}
+      {/* Dynamic "Choose [Tool A] if..." and "Choose [Tool B] if..." Verdict Blocks */}
       <section aria-labelledby="final-cta-heading" className="mt-12">
         <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
           {t.compare.nextStepsEyebrow}
@@ -554,23 +715,43 @@ export default function CompareDetailView({
         </h2>
 
         <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
-          {[tool1, tool2].map((tool) => (
+          {[chooseTool1, chooseTool2].map(({ tool, reasons }) => (
             <div
               key={tool.slug}
               className="flex flex-col justify-between border border-zinc-200 bg-white p-6"
             >
               <div>
-                <div className="flex items-center justify-between">
-                  <span className="font-serif text-xl font-semibold text-zinc-950">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-serif text-xl font-semibold text-zinc-950">
                     {t.compare.chooseIfPrefix} {tool.name}
-                  </span>
-                  <span className="font-mono text-xs font-semibold tabular-nums text-emerald-800">
+                    {t.compare.chooseIfSuffix.startsWith(",")
+                      ? t.compare.chooseIfSuffix
+                      : ` ${t.compare.chooseIfSuffix}`}
+                  </h3>
+                  <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-emerald-800">
                     {tool.rating.toFixed(1)} / 10
                   </span>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-zinc-600">
-                  {tool.bestFor}
-                </p>
+
+                <div className="mt-2 flex flex-wrap items-center gap-2 font-mono text-[11px] text-zinc-500">
+                  <span>{t.categories[tool.category]}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{tool.pricingModel}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{tool.startingPrice}</span>
+                </div>
+
+                <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-zinc-700">
+                  {reasons.map((reason, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <Check
+                        aria-hidden="true"
+                        className="mt-1 h-4 w-4 shrink-0 text-blue-700"
+                      />
+                      <span>{reason}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4">
@@ -596,25 +777,69 @@ export default function CompareDetailView({
         </div>
       </section>
 
-      {/* Related Comparisons */}
+      {/* Dynamic 4-Item FAQ Accordion Matching FAQPage JSON-LD */}
+      <section
+        aria-labelledby="compare-faq-heading"
+        className="mt-12 border border-zinc-200 bg-white p-6 sm:p-8"
+      >
+        <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+          {t.compare.faqEyebrow}
+        </p>
+        <h2
+          id="compare-faq-heading"
+          className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
+        >
+          {tool1.name} vs {tool2.name}: {t.compare.faqHeading}
+        </h2>
+
+        <div className="mt-5 divide-y divide-zinc-200 border-b border-t border-zinc-200">
+          {faqs.map((faq, idx) => (
+            <details key={idx} className="group py-4" open={idx === 0}>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-950 marker:content-none">
+                <span>{faq.question}</span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-zinc-500 transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-600">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Related Comparisons & Category Hub Links */}
       {relatedComparisons.length > 0 && (
         <section
           aria-labelledby="related-comparisons-heading"
           className="mt-12 border-t border-zinc-200 pt-10"
         >
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2
               id="related-comparisons-heading"
               className="font-serif text-2xl font-semibold tracking-tight text-zinc-950"
             >
               {t.compare.relatedComparisons}
             </h2>
-            <Link
-              href={localizeHref(locale, "/compare")}
-              className="text-sm font-medium text-blue-700 hover:underline"
-            >
-              {t.compare.allComparisons}
-            </Link>
+            <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
+              {uniqueCategoryLinks.map((cat) => (
+                <Link
+                  key={cat.slug}
+                  href={localizeHref(locale, `/best/${cat.slug}`)}
+                  className="text-zinc-600 hover:text-zinc-950 hover:underline"
+                >
+                  {t.nav.bestAiTools}: {cat.label}
+                </Link>
+              ))}
+              <Link
+                href={localizeHref(locale, "/compare")}
+                className="text-blue-700 hover:underline"
+              >
+                {t.compare.allComparisons}
+              </Link>
+            </div>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

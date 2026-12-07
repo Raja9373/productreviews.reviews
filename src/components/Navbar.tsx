@@ -286,7 +286,7 @@ export default function Navbar() {
 
           <div className="mt-4 flex items-center justify-between border-t border-zinc-100 pt-3">
             <span className="text-xs font-medium uppercase tracking-wider text-zinc-400">
-              Edition
+              {t.nav.edition}
             </span>
             <div
               role="navigation"

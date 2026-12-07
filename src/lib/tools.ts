@@ -85,6 +85,16 @@ const toolsData: Tool[] = (rawTools as Tool[]).map((tool) => ({
   lastVerified: tool.lastVerified?.trim() || DEFAULT_LAST_VERIFIED,
 }));
 
+const ALL_TOOLS_SORTED: Tool[] = [...toolsData].sort(
+  (a, b) => b.rating - a.rating || a.name.localeCompare(b.name)
+);
+
+const TOOL_BY_SLUG_MAP = new Map<string, Tool>(
+  toolsData.map((tool) => [tool.slug.toLowerCase(), tool])
+);
+
+let cachedComparisonPairs: ComparisonPair[] | null = null;
+
 /**
  * Resolve a tool's verified ISO date string (YYYY-MM-DD), defaulting to DEFAULT_LAST_VERIFIED.
  */
@@ -110,7 +120,7 @@ export function getLatestVerifiedDate(...tools: Array<Pick<Tool, "lastVerified">
  * Return every tool from the master JSON database sorted by editorial rating descending.
  */
 export function getAllTools(): Tool[] {
-  return [...toolsData].sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
+  return ALL_TOOLS_SORTED;
 }
 
 /**
@@ -118,7 +128,7 @@ export function getAllTools(): Tool[] {
  */
 export function getToolBySlug(slug: string): Tool | undefined {
   const normalized = slug.trim().toLowerCase();
-  return toolsData.find((tool) => tool.slug.toLowerCase() === normalized);
+  return TOOL_BY_SLUG_MAP.get(normalized);
 }
 
 /**
@@ -320,6 +330,10 @@ const POPULAR_CROSS_CATEGORY_PAIRS: ReadonlyArray<[string, string]> = [
  * and popular cross-category matchups.
  */
 export function getAllComparisonPairs(): ComparisonPair[] {
+  if (cachedComparisonPairs) {
+    return cachedComparisonPairs;
+  }
+
   const seen = new Set<string>();
   const pairs: ComparisonPair[] = [];
   const allTools = getAllTools();
@@ -367,6 +381,7 @@ export function getAllComparisonPairs(): ComparisonPair[] {
     registerPair(slugA, slugB);
   }
 
+  cachedComparisonPairs = pairs;
   return pairs;
 }
 
@@ -406,3 +421,136 @@ export function getComparisonBySlug(comparisonSlug: string): ComparisonPair | un
     toolB: parsed.tool2,
   };
 }
+
+/**
+ * Return curated + same-category popular comparisons involving a specific tool
+ * (plus top global matchups if slots remain) for internal link hubs.
+ */
+export function getPopularComparisonsForTool(
+  toolSlug: string,
+  limit = 9
+): ComparisonPair[] {
+  const allPairs = getAllComparisonPairs();
+  const directPairs = allPairs.filter(
+    (pair) => pair.toolA.slug === toolSlug || pair.toolB.slug === toolSlug
+  );
+
+  const current = getToolBySlug(toolSlug);
+  if (!current) return directPairs.slice(0, limit);
+
+  const sameCategorySlugSet = new Set(
+    getToolsByCategory(current.category).map((item) => item.slug)
+  );
+
+  // Prioritize direct matchups first, then same-category popular pairs, then global pairs
+  const seen = new Set<string>();
+  const ordered: ComparisonPair[] = [];
+
+  for (const pair of directPairs) {
+    if (ordered.length >= limit) break;
+    if (!seen.has(pair.slug)) {
+      seen.add(pair.slug);
+      ordered.push(pair);
+    }
+  }
+
+  for (const pair of allPairs) {
+    if (ordered.length >= limit) break;
+    if (
+      !seen.has(pair.slug) &&
+      (sameCategorySlugSet.has(pair.toolA.slug) ||
+        sameCategorySlugSet.has(pair.toolB.slug))
+    ) {
+      seen.add(pair.slug);
+      ordered.push(pair);
+    }
+  }
+
+  for (const pair of allPairs) {
+    if (ordered.length >= limit) break;
+    if (!seen.has(pair.slug)) {
+      seen.add(pair.slug);
+      ordered.push(pair);
+    }
+  }
+
+  return ordered;
+}
+
+/**
+ * Return top head-to-head comparison pairs among the ranked tools on a category page.
+ */
+export function getPopularComparisonsForCategory(
+  categoryTools: Tool[],
+  limit = 12
+): ComparisonPair[] {
+  const allPairs = getAllComparisonPairs();
+  const slugSet = new Set(categoryTools.map((t) => t.slug));
+  const seen = new Set<string>();
+  const ordered: ComparisonPair[] = [];
+
+  // First prioritize matchups where BOTH tools belong to the ranked set, sorted by combined rating
+  const intraCategory = allPairs
+    .filter((pair) => slugSet.has(pair.toolA.slug) && slugSet.has(pair.toolB.slug))
+    .sort(
+      (a, b) =>
+        b.toolA.rating + b.toolB.rating - (a.toolA.rating + a.toolB.rating)
+    );
+
+  for (const pair of intraCategory) {
+    if (ordered.length >= limit) break;
+    if (!seen.has(pair.slug)) {
+      seen.add(pair.slug);
+      ordered.push(pair);
+    }
+  }
+
+  // Fallback to pairs involving any tool in this set
+  for (const pair of allPairs) {
+    if (ordered.length >= limit) break;
+    if (
+      !seen.has(pair.slug) &&
+      (slugSet.has(pair.toolA.slug) || slugSet.has(pair.toolB.slug))
+    ) {
+      seen.add(pair.slug);
+      ordered.push(pair);
+    }
+  }
+
+  return ordered;
+}
+
+/**
+ * Return same-category and top cross-category tools for the "Browse by Tool" link hub.
+ */
+export function getBrowseToolsForReview(tool: Tool, limit = 12): Tool[] {
+  const seen = new Set<string>([tool.slug]);
+  const ordered: Tool[] = [];
+
+  for (const alt of getAlternativeTools(tool.slug)) {
+    if (ordered.length >= limit) break;
+    if (!seen.has(alt.slug)) {
+      seen.add(alt.slug);
+      ordered.push(alt);
+    }
+  }
+
+  for (const candidate of getToolsByCategory(tool.category)) {
+    if (ordered.length >= limit) break;
+    if (!seen.has(candidate.slug)) {
+      seen.add(candidate.slug);
+      ordered.push(candidate);
+    }
+  }
+
+  for (const candidate of getAllTools()) {
+    if (ordered.length >= limit) break;
+    if (!seen.has(candidate.slug)) {
+      seen.add(candidate.slug);
+      ordered.push(candidate);
+    }
+  }
+
+  return ordered;
+}
+

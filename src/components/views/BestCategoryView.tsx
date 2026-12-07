@@ -23,6 +23,7 @@ import {
   BEST_CATEGORY_SLUGS,
   getComparisonSlug,
   getLatestVerifiedDate,
+  getPopularComparisonsForCategory,
   type BestCategorySlug,
   type Tool,
 } from "@/lib/tools";
@@ -181,6 +182,7 @@ export default function BestCategoryView({
   const verifiedMonthYear = formatVerifiedMonthYear(verifiedDate, locale);
   const topTool = tools[0];
   const faqs = buildCategoryFaqs(slug, label, tools, locale);
+  const popularComparisons = getPopularComparisonsForCategory(tools, 12);
 
   const otherGuides = BEST_CATEGORY_SLUGS.filter((candidate) => candidate !== slug);
 
@@ -656,6 +658,138 @@ export default function BestCategoryView({
                 className="h-4 w-4 text-zinc-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-700"
               />
             </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Structured Internal Link Hub: Popular Comparisons */}
+      {popularComparisons.length > 0 && (
+        <section
+          aria-labelledby="best-popular-comparisons-heading"
+          className="mt-12 border-t border-zinc-200 pt-10"
+        >
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+                {t.review.popularComparisonsEyebrow}
+              </p>
+              <h2
+                id="best-popular-comparisons-heading"
+                className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
+              >
+                {t.review.popularComparisonsHeading}: {label}
+              </h2>
+            </div>
+            <Link
+              href={localizeHref(locale, "/compare")}
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-700 hover:underline"
+            >
+              {t.compare.allComparisons}
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {popularComparisons.map((pair) => (
+              <Link
+                key={pair.slug}
+                href={localizeHref(locale, `/compare/${pair.slug}`)}
+                className="group flex items-center justify-between border border-zinc-200 bg-white px-4 py-3.5 transition-colors hover:border-blue-700"
+              >
+                <div className="min-w-0 pr-3">
+                  <div className="truncate text-sm font-semibold text-zinc-950 group-hover:text-blue-700">
+                    {pair.toolA.name} vs {pair.toolB.name}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+                    {pair.toolA.rating.toFixed(1)}/10 ({pair.toolA.startingPrice}) vs{" "}
+                    {pair.toolB.rating.toFixed(1)}/10 ({pair.toolB.startingPrice})
+                  </div>
+                </div>
+                <GitCompareArrows
+                  aria-hidden="true"
+                  className="h-4 w-4 shrink-0 text-zinc-400 group-hover:text-blue-700"
+                />
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Structured Internal Link Hub: Browse by Tool */}
+      <section
+        aria-labelledby="best-browse-by-tool-heading"
+        className="mt-12 border-t border-zinc-200 pt-10"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-zinc-500">
+              {t.review.browseByToolEyebrow}
+            </p>
+            <h2
+              id="best-browse-by-tool-heading"
+              className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
+            >
+              {t.review.browseByToolHeading}: {label}
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-sm font-medium">
+            <Link
+              href={localizeHref(locale, "/alternatives")}
+              className="text-zinc-700 hover:text-zinc-950 hover:underline"
+            >
+              {t.nav.alternatives}
+            </Link>
+            <Link
+              href={localizeHref(locale, "/")}
+              className="inline-flex items-center gap-1.5 text-blue-700 hover:underline"
+            >
+              {t.review.browseAllToolsCta}
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {tools.map((tool) => (
+            <div
+              key={tool.slug}
+              className="flex flex-col justify-between border border-zinc-200 bg-white p-4"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-mono uppercase tracking-wider text-zinc-500">
+                    {t.categories[tool.category]}
+                  </span>
+                  <span className="font-mono font-semibold tabular-nums text-emerald-800">
+                    {tool.rating.toFixed(1)}/10
+                  </span>
+                </div>
+                <Link
+                  href={localizeHref(locale, `/review/${tool.slug}`)}
+                  className="mt-1.5 block font-serif text-base font-semibold text-zinc-950 hover:text-blue-700"
+                >
+                  {tool.name}
+                </Link>
+                <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
+                  {tool.pricingModel} · {tool.startingPrice}
+                </div>
+              </div>
+
+              <div className="mt-3 flex items-center justify-between border-t border-zinc-100 pt-2.5 text-xs">
+                <Link
+                  href={localizeHref(locale, `/review/${tool.slug}`)}
+                  className="font-semibold text-blue-700 hover:underline"
+                >
+                  {t.directory.readReview}
+                </Link>
+                <Link
+                  href={localizeHref(locale, `/alternatives/${tool.slug}`)}
+                  className="text-zinc-500 hover:text-zinc-950 hover:underline"
+                >
+                  {t.directory.alternatives}
+                </Link>
+              </div>
+            </div>
           ))}
         </div>
       </section>
