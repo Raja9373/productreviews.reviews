@@ -1,5 +1,5 @@
-import type { Locale } from "@/lib/i18n";
-import type { Tool } from "@/lib/tools";
+import { getTranslations, type Locale } from "@/lib/i18n";
+import type { PricingModel, Tool, ToolCategory } from "@/lib/tools";
 
 export interface FreeTierProfile {
   hasFreePlan: boolean;
@@ -56,6 +56,7 @@ export interface ComparisonAnalysis {
   chooseTool1: ChooseBlock;
   chooseTool2: ChooseBlock;
   faqs: ComparisonFaqItem[];
+  narrativeVerdictParagraphs: [string, string];
 }
 
 const FEATURE_STOPWORDS = new Set([
@@ -707,6 +708,277 @@ function buildComparisonFaqs(
   ];
 }
 
+const LOCALIZED_PRICING_MODEL: Record<Locale, Record<PricingModel, string>> = {
+  en: {
+    Freemium: "Freemium",
+    Paid: "Paid",
+    "Free Trial": "Free Trial",
+    Free: "Free",
+  },
+  es: {
+    Freemium: "Freemium",
+    Paid: "de pago",
+    "Free Trial": "con prueba gratuita",
+    Free: "gratuito",
+  },
+  de: {
+    Freemium: "Freemium",
+    Paid: "kostenpflichtig",
+    "Free Trial": "mit Testphase",
+    Free: "kostenlos",
+  },
+  fr: {
+    Freemium: "Freemium",
+    Paid: "payant",
+    "Free Trial": "avec essai gratuit",
+    Free: "gratuit",
+  },
+};
+
+const CATEGORY_WORKFLOW_USECASE: Record<Locale, Record<ToolCategory, string>> = {
+  en: {
+    "AI Writing": "long-form content drafting, tone consistency, and SEO copy workflows",
+    Video: "AI video generation, presenter avatars, and automated editing pipelines",
+    Audio: "neural voice synthesis, multilingual dubbing, and studio audio production",
+    Design: "visual asset generation, brand systems, and rapid interface prototyping",
+    Coding: "AI code generation, multi-file refactoring, and developer velocity",
+    Productivity: "knowledge organization, workflow automation, and team execution",
+    Marketing: "campaign execution, conversion analytics, and scalable growth operations",
+  },
+  es: {
+    "AI Writing": "redacción de contenido extenso, control de tono editorial y flujos SEO",
+    Video: "generación de vídeo con IA, avatares y edición automatizada",
+    Audio: "síntesis de voz neuronal, doblaje multilingüe y producción de audio profesional",
+    Design: "creación visual, sistemas de marca y prototipado rápido",
+    Coding: "generación de código asistida por IA, refactorización multiarchivo y flujo técnico",
+    Productivity: "organización del conocimiento, automatización de tareas y agilidad operativa",
+    Marketing: "optimización de campañas, analítica de conversión y flujos de crecimiento",
+  },
+  de: {
+    "AI Writing": "Langtext-Erstellung, redaktionelle Tonsteuerung und SEO-Workflows",
+    Video: "KI-Videogenerierung, Avatar-Produktion und automatisierte Schnittprozesse",
+    Audio: "neuronale Sprachsynthese, mehrsprachiges Dubbing und Studio-Audioproduktion",
+    Design: "visuelle Asset-Erstellung, Marken-Layouts und schnelles Prototyping",
+    Coding: "KI-Code-Generierung, Multi-File-Refactoring und Entwickler-Produktivität",
+    Productivity: "Wissensorganisation, Aufgabenautomatisierung und Team-Effizienz",
+    Marketing: "Kampagnensteuerung, Conversion-Analyse und skalierbare Wachstumsprozesse",
+  },
+  fr: {
+    "AI Writing": "rédaction de contenus longs, maîtrise du ton éditorial et flux SEO",
+    Video: "génération vidéo par IA, avatars présentateurs et montage automatisé",
+    Audio: "synthèse vocale neuronale, doublage multilingue et production audio studio",
+    Design: "création visuelle, systèmes de marque et prototypage rapide",
+    Coding: "génération de code par IA, refactorisation multi-fichiers et productivité technique",
+    Productivity: "organisation des connaissances, automatisation des tâches et coordination d'équipe",
+    Marketing: "optimisation de campagnes, analyse de conversion et opérations de croissance",
+  },
+};
+
+function formatLocalizedPrice(priceStr: string, locale: Locale): string {
+  if (locale === "es") {
+    return priceStr
+      .replace(/\/mo\b/gi, "/mes")
+      .replace(/\/yr\b/gi, "/año")
+      .replace(/\/user\b/gi, "/usuario")
+      .replace(/\bCustom\b/gi, "a medida")
+      .replace(/\bFree\b/gi, "Gratis");
+  }
+  if (locale === "de") {
+    return priceStr
+      .replace(/\/mo\b/gi, "/Monat")
+      .replace(/\/yr\b/gi, "/Jahr")
+      .replace(/\/user\b/gi, "/Nutzer")
+      .replace(/\bCustom\b/gi, "individuell")
+      .replace(/\bFree\b/gi, "Kostenlos");
+  }
+  if (locale === "fr") {
+    return priceStr
+      .replace(/\/mo\b/gi, "/mois")
+      .replace(/\/yr\b/gi, "/an")
+      .replace(/\/user\b/gi, "/utilisateur")
+      .replace(/\bCustom\b/gi, "sur devis")
+      .replace(/\bFree\b/gi, "Gratuit");
+  }
+  return priceStr;
+}
+
+function detectToolWorkflowTopics(tool: Tool, locale: Locale): string[] {
+  const found: string[] = [];
+  const corpus = [...tool.keyFeatures, ...tool.pros];
+  for (const topic of DOMAIN_TOPICS) {
+    if (corpus.some((line) => topic.patterns.some((pat) => pat.test(line)))) {
+      const label = topic.label[locale];
+      if (!found.includes(label)) {
+        found.push(label);
+      }
+      if (found.length >= 2) break;
+    }
+  }
+  return found;
+}
+
+function joinTopics(topics: string[], locale: Locale, fallback: string): string {
+  if (topics.length === 0) return fallback;
+  if (topics.length === 1) return topics[0];
+  const conj =
+    locale === "es" ? "y" : locale === "de" ? "und" : locale === "fr" ? "et" : "and";
+  return `${topics[0]} ${conj} ${topics[1]}`;
+}
+
+function buildNarrativeVerdictParagraphs(
+  tool1: Tool,
+  tool2: Tool,
+  priceDelta: PriceDeltaAnalysis,
+  featureDiff: FeatureDiffAnalysis,
+  locale: Locale
+): [string, string] {
+  const t = getTranslations(locale);
+  const cat1 = t.categories[tool1.category];
+  const cat2 = t.categories[tool2.category];
+  const model1 = LOCALIZED_PRICING_MODEL[locale][tool1.pricingModel];
+  const model2 = LOCALIZED_PRICING_MODEL[locale][tool2.pricingModel];
+  const price1 = formatLocalizedPrice(tool1.startingPrice, locale);
+  const price2 = formatLocalizedPrice(tool2.startingPrice, locale);
+
+  const ratingDiff = Number(Math.abs(tool1.rating - tool2.rating).toFixed(1));
+  const leader =
+    tool1.rating > tool2.rating ? tool1 : tool2.rating > tool1.rating ? tool2 : null;
+  const follower =
+    tool1.rating > tool2.rating ? tool2 : tool2.rating > tool1.rating ? tool1 : null;
+
+  const annualSavings = formatUsd(priceDelta.annualDelta);
+  const monthlySavings = formatUsd(priceDelta.monthlyDelta);
+
+  const topics1 = joinTopics(
+    detectToolWorkflowTopics(tool1, locale),
+    locale,
+    CATEGORY_WORKFLOW_USECASE[locale][tool1.category]
+  );
+  const topics2 = joinTopics(
+    detectToolWorkflowTopics(tool2, locale),
+    locale,
+    CATEGORY_WORKFLOW_USECASE[locale][tool2.category]
+  );
+
+  const useCase1 = CATEGORY_WORKFLOW_USECASE[locale][tool1.category];
+  const useCase2 = CATEGORY_WORKFLOW_USECASE[locale][tool2.category];
+
+  if (locale === "es") {
+    const scoreSentence =
+      leader && follower
+        ? `En nuestra evaluación comparativa de ${cat1}${tool1.category !== tool2.category ? ` y ${cat2}` : ""}, ${leader.name} lidera con ${leader.rating.toFixed(1)}/10 frente a ${follower.rating.toFixed(1)}/10 de ${follower.name} (una ventaja editorial de +${ratingDiff.toFixed(1)} puntos).`
+        : `En nuestra evaluación comparativa de ${cat1}${tool1.category !== tool2.category ? ` y ${cat2}` : ""}, ${tool1.name} y ${tool2.name} empatan con ${tool1.rating.toFixed(1)}/10 en calidad global.`;
+
+    const pricingSentence =
+      priceDelta.cheaperTool && priceDelta.pricierTool
+        ? `En el apartado económico, ${tool1.name} parte desde ${price1} (${model1}, ${tool1.pricingPlans.length} planes) y ${tool2.name} desde ${price2} (${model2}, ${tool2.pricingPlans.length} planes), por lo que ${priceDelta.cheaperTool.name} reduce el gasto de entrada en ${monthlySavings}/mes (${annualSavings}/año, un ${priceDelta.percentSavings}% menos).`
+        : `Ambas plataformas comparten un precio inicial de ${price1} (${tool1.name} con modelo ${model1} en ${tool1.pricingPlans.length} planes y ${tool2.name} con modelo ${model2} en ${tool2.pricingPlans.length} planes), por lo que la rentabilidad depende de las cuotas por equipo.`;
+
+    const freeSentence =
+      priceDelta.free1.hasFreePlan && priceDelta.free2.hasFreePlan
+        ? `Además, las dos ofrecen acceso gratuito permanente para validar flujos reales antes de contratar.`
+        : priceDelta.free1.hasFreePlan !== priceDelta.free2.hasFreePlan
+          ? `Por acceso inicial, ${(priceDelta.free1.hasFreePlan ? tool1 : tool2).name} permite empezar sin coste fijo ($0/mes), mientras que ${(priceDelta.free1.hasFreePlan ? tool2 : tool1).name} exige plan de pago desde el arranque.`
+          : `Ninguna incluye plan gratuito permanente, por lo que conviene comparar límites mensuales antes de desplegar licencias.`;
+
+    const workflowParagraph = `En flujo de trabajo diario y caso de uso objetivo, ${tool1.name} destaca en ${topics1}, ofreciendo ${featureDiff.uniqueACount} capacidades diferenciadas pensadas para ${useCase1}. Por su parte, ${tool2.name} aporta ${featureDiff.uniqueBCount} funciones exclusivas centradas en ${topics2} y orientadas a ${useCase2}, con ${featureDiff.sharedCount} áreas funcionales en común. ${
+      leader && priceDelta.cheaperTool && leader.slug === priceDelta.cheaperTool.slug
+        ? `Con mejor puntuación y menor tarifa inicial, ${leader.name} resulta la opción más equilibrada para la mayoría de equipos.`
+        : leader && priceDelta.cheaperTool
+          ? `Elige ${leader.name} si priorizas mayor capacidad técnica y precisión, o decántate por ${priceDelta.cheaperTool.name} si buscas optimizar el presupuesto anual.`
+          : `La decisión óptima pasa por priorizar las integraciones exclusivas de ${tool1.name} frente al enfoque especializado de ${tool2.name}.`
+    }`;
+
+    return [`${scoreSentence} ${pricingSentence} ${freeSentence}`, workflowParagraph];
+  }
+
+  if (locale === "de") {
+    const scoreSentence =
+      leader && follower
+        ? `In unserem Redaktionsvergleich für ${cat1}${tool1.category !== tool2.category ? ` und ${cat2}` : ""} liegt ${leader.name} mit ${leader.rating.toFixed(1)}/10 Punkten vor ${follower.name} (${follower.rating.toFixed(1)}/10, Vorsprung von +${ratingDiff.toFixed(1)} Punkten).`
+        : `In unserem Redaktionsvergleich für ${cat1}${tool1.category !== tool2.category ? ` und ${cat2}` : ""} erreichen ${tool1.name} und ${tool2.name} jeweils ${tool1.rating.toFixed(1)}/10 Punkte.`;
+
+    const pricingSentence =
+      priceDelta.cheaperTool && priceDelta.pricierTool
+        ? `Bei den Kosten startet ${tool1.name} ab ${price1} (${model1}, ${tool1.pricingPlans.length} Tarife) gegenüber ${price2} bei ${tool2.name} (${model2}, ${tool2.pricingPlans.length} Tarife), sodass ${priceDelta.cheaperTool.name} beim Einstieg ${monthlySavings}/Monat bzw. ${annualSavings}/Jahr (${priceDelta.percentSavings}% günstiger) spart.`
+        : `Beide Anbieter starten identisch bei ${price1} (${tool1.name}: ${model1} über ${tool1.pricingPlans.length} Tarife; ${tool2.name}: ${model2} über ${tool2.pricingPlans.length} Tarife), wodurch vor allem Nutzungskontingente über den Preis-Leistungs-Sieger entscheiden.`;
+
+    const freeSentence =
+      priceDelta.free1.hasFreePlan && priceDelta.free2.hasFreePlan
+        ? `Beide Plattformen stellen zudem einen dauerhaft kostenlosen Tarif bereit, um Arbeitsabläufe risikofrei zu testen.`
+        : priceDelta.free1.hasFreePlan !== priceDelta.free2.hasFreePlan
+          ? `Beim Einstieg punktet ${(priceDelta.free1.hasFreePlan ? tool1 : tool2).name} mit einem dauerhaft kostenlosen Free-Tarif ($0/Monat), während ${(priceDelta.free1.hasFreePlan ? tool2 : tool1).name} direkt ein Bezahlmodell voraussetzt.`
+          : `Da keine Plattform einen dauerhaften Free-Tarif anbietet, lohnt sich vorab ein Blick auf Team-Lizenzen und Monatslimits.`;
+
+    const workflowParagraph = `Im täglichen Einsatz und Ziel-Workflow überzeugt ${tool1.name} besonders bei ${topics1} und liefert ${featureDiff.uniqueACount} eigenständige Funktionen für ${useCase1}. ${tool2.name} setzt dem ${featureDiff.uniqueBCount} exklusive Stärken rund um ${topics2} für ${useCase2} entgegen, bei ${featureDiff.sharedCount} gemeinsamen Kernbereichen. ${
+      leader && priceDelta.cheaperTool && leader.slug === priceDelta.cheaperTool.slug
+        ? `Durch den Kombinationserfolg aus höherer Testnote und niedrigerem Einstiegspreis empfiehlt sich ${leader.name} für die meisten Teams.`
+        : leader && priceDelta.cheaperTool
+          ? `Greifen Sie zu ${leader.name} für maximale Qualitätsreserven, oder wählen Sie ${priceDelta.cheaperTool.name} für die wirtschaftlichere Jahresplanung.`
+          : `Entscheidend ist, ob Ihr Team eher die Spezialfunktionen von ${tool1.name} oder die Workflow-Architektur von ${tool2.name} benötigt.`
+    }`;
+
+    return [`${scoreSentence} ${pricingSentence} ${freeSentence}`, workflowParagraph];
+  }
+
+  if (locale === "fr") {
+    const scoreSentence =
+      leader && follower
+        ? `Dans notre comparatif éditorial dédié à ${cat1}${tool1.category !== tool2.category ? ` et ${cat2}` : ""}, ${leader.name} prend l'avantage avec ${leader.rating.toFixed(1)}/10 contre ${follower.rating.toFixed(1)}/10 pour ${follower.name} (+${ratingDiff.toFixed(1)} point d'écart).`
+        : `Dans notre comparatif éditorial dédié à ${cat1}${tool1.category !== tool2.category ? ` et ${cat2}` : ""}, ${tool1.name} et ${tool2.name} font jeu égal à ${tool1.rating.toFixed(1)}/10.`;
+
+    const pricingSentence =
+      priceDelta.cheaperTool && priceDelta.pricierTool
+        ? `Côté budget, ${tool1.name} démarre à ${price1} (${model1}, ${tool1.pricingPlans.length} formules) face à ${price2} pour ${tool2.name} (${model2}, ${tool2.pricingPlans.length} formules), permettant à ${priceDelta.cheaperTool.name} d'économiser ${monthlySavings}/mois soit ${annualSavings}/an (-${priceDelta.percentSavings}%).`
+        : `Les deux plateformes affichent un tarif d'entrée identique à ${price1} (${tool1.name} en modèle ${model1} sur ${tool1.pricingPlans.length} formules contre ${tool2.name} en ${model2} sur ${tool2.pricingPlans.length} formules), déplaçant la comparaison vers les quotas d'équipe.`;
+
+    const freeSentence =
+      priceDelta.free1.hasFreePlan && priceDelta.free2.hasFreePlan
+        ? `Les deux solutions proposent également un accès gratuit permanent pour valider vos usages avant de souscrire.`
+        : priceDelta.free1.hasFreePlan !== priceDelta.free2.hasFreePlan
+          ? `Pour démarrer sans risque, ${(priceDelta.free1.hasFreePlan ? tool1 : tool2).name} inclut une formule gratuite permanente ($0/mois), alors que ${(priceDelta.free1.hasFreePlan ? tool2 : tool1).name} demande un abonnement dès le départ.`
+          : `Aucune des deux offres ne propose de forfait gratuit permanent, ce qui rend le calcul du coût par siège essentiel avant déploiement.`;
+
+    const workflowParagraph = `Sur le plan opérationnel et des cas d'usage cibles, ${tool1.name} excelle notamment sur ${topics1}, apportant ${featureDiff.uniqueACount} fonctionnalités distinctives adaptées à ${useCase1}. En face, ${tool2.name} réunit ${featureDiff.uniqueBCount} atouts exclusifs axés sur ${topics2} pour ${useCase2}, tout en partageant ${featureDiff.sharedCount} domaines fonctionnels clés. ${
+      leader && priceDelta.cheaperTool && leader.slug === priceDelta.cheaperTool.slug
+        ? `En cumulant la meilleure note globale et le coût d'entrée le plus bas, ${leader.name} s'impose comme le choix le plus rationnel.`
+        : leader && priceDelta.cheaperTool
+          ? `Privilégiez ${leader.name} pour le niveau de performance global, ou optez pour ${priceDelta.cheaperTool.name} si la maîtrise du budget annuel prime.`
+          : `Le choix final dépendra des intégrations spécifiques de ${tool1.name} face à l'approche métier de ${tool2.name}.`
+    }`;
+
+    return [`${scoreSentence} ${pricingSentence} ${freeSentence}`, workflowParagraph];
+  }
+
+  // English ("en")
+  const scoreSentence =
+    leader && follower
+      ? `In our head-to-head ${cat1}${tool1.category !== tool2.category ? ` and ${cat2}` : ""} benchmark, ${leader.name} takes the overall lead at ${leader.rating.toFixed(1)}/10 compared to ${follower.rating.toFixed(1)}/10 for ${follower.name} (+${ratingDiff.toFixed(1)} point margin).`
+      : `In our head-to-head ${cat1}${tool1.category !== tool2.category ? ` and ${cat2}` : ""} benchmark, ${tool1.name} and ${tool2.name} tie on overall quality at ${tool1.rating.toFixed(1)}/10.`;
+
+  const pricingSentence =
+    priceDelta.cheaperTool && priceDelta.pricierTool
+      ? `On cost, ${tool1.name} enters at ${price1} (${model1} across ${tool1.pricingPlans.length} tiers) versus ${price2} for ${tool2.name} (${model2} across ${tool2.pricingPlans.length} tiers), giving ${priceDelta.cheaperTool.name} a ${monthlySavings}/mo (${annualSavings}/year, ${priceDelta.percentSavings}% lower) entry advantage.`
+      : `Both tools enter at the exact same ${price1} starting price (${tool1.name} with ${tool1.pricingPlans.length} ${model1} tiers vs ${tool2.name} with ${tool2.pricingPlans.length} ${model2} tiers), putting the value spotlight on usage quotas.`;
+
+  const freeSentence =
+    priceDelta.free1.hasFreePlan && priceDelta.free2.hasFreePlan
+      ? `Both also provide a permanent free tier so teams can test output quality before committing budget.`
+      : priceDelta.free1.hasFreePlan !== priceDelta.free2.hasFreePlan
+        ? `${(priceDelta.free1.hasFreePlan ? tool1 : tool2).name} lowers onboarding friction with a permanent $0/mo tier, whereas ${(priceDelta.free1.hasFreePlan ? tool2 : tool1).name} requires a paid subscription upfront.`
+        : `Neither provides a permanent free tier, making seat-count forecasting essential prior to rollout.`;
+
+  const workflowParagraph = `For target use-cases and day-to-day execution, ${tool1.name} shines in ${topics1} and brings ${featureDiff.uniqueACount} unique capabilities tailored to ${useCase1}. Meanwhile, ${tool2.name} delivers ${featureDiff.uniqueBCount} distinct strengths around ${topics2} built for ${useCase2}, alongside ${featureDiff.sharedCount} overlapping workflow areas. ${
+    leader && priceDelta.cheaperTool && leader.slug === priceDelta.cheaperTool.slug
+      ? `Combining both the higher benchmark rating and lower entry cost makes ${leader.name} the strongest overall recommendation for most buyers.`
+      : leader && priceDelta.cheaperTool
+        ? `Pick ${leader.name} when top editorial performance matters most, or choose ${priceDelta.cheaperTool.name} when annual budget efficiency is the deciding factor.`
+        : `Your final decision comes down to whether ${tool1.name}'s specialized feature set or ${tool2.name}'s workflow strengths map closer to your team.`
+  }`;
+
+  return [`${scoreSentence} ${pricingSentence} ${freeSentence}`, workflowParagraph];
+}
+
 export function buildComparisonAnalysis(
   tool1: Tool,
   tool2: Tool,
@@ -742,6 +1014,13 @@ export function buildComparisonAnalysis(
   };
 
   const faqs = buildComparisonFaqs(tool1, tool2, priceDelta, featureDiff, locale);
+  const narrativeVerdictParagraphs = buildNarrativeVerdictParagraphs(
+    tool1,
+    tool2,
+    priceDelta,
+    featureDiff,
+    locale
+  );
 
   return {
     priceDelta,
@@ -749,5 +1028,6 @@ export function buildComparisonAnalysis(
     chooseTool1,
     chooseTool2,
     faqs,
+    narrativeVerdictParagraphs,
   };
 }

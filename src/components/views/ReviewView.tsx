@@ -266,7 +266,7 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
             </div>
 
             <a
-              href={tool.affiliateUrl}
+              href={tool.websiteUrl}
               target="_blank"
               rel="nofollow sponsored noopener"
               className="inline-flex w-full items-center justify-center gap-2 bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-800"
@@ -540,7 +540,7 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
               </dl>
 
               <a
-                href={tool.affiliateUrl}
+                href={tool.websiteUrl}
                 target="_blank"
                 rel="nofollow sponsored noopener"
                 className="mt-5 inline-flex w-full items-center justify-center gap-2 bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700"

@@ -120,16 +120,45 @@ export default function CompareDetailView({
     ],
   };
 
-  const relatedComparisons = getAllComparisonPairs()
-    .filter(
-      (pair) =>
-        pair.slug !== canonicalSlug &&
-        (pair.toolA.slug === tool1.slug ||
-          pair.toolB.slug === tool1.slug ||
-          pair.toolA.slug === tool2.slug ||
-          pair.toolB.slug === tool2.slug)
-    )
-    .slice(0, 6);
+  const allPairs = getAllComparisonPairs();
+  const seenRelated = new Set<string>([canonicalSlug]);
+  const relatedComparisons: typeof allPairs = [];
+
+  for (const pair of allPairs) {
+    if (relatedComparisons.length >= 6) break;
+    if (
+      !seenRelated.has(pair.slug) &&
+      (pair.toolA.slug === tool1.slug ||
+        pair.toolB.slug === tool1.slug ||
+        pair.toolA.slug === tool2.slug ||
+        pair.toolB.slug === tool2.slug)
+    ) {
+      seenRelated.add(pair.slug);
+      relatedComparisons.push(pair);
+    }
+  }
+
+  for (const pair of allPairs) {
+    if (relatedComparisons.length >= 6) break;
+    if (
+      !seenRelated.has(pair.slug) &&
+      (pair.toolA.category === tool1.category ||
+        pair.toolB.category === tool1.category ||
+        pair.toolA.category === tool2.category ||
+        pair.toolB.category === tool2.category)
+    ) {
+      seenRelated.add(pair.slug);
+      relatedComparisons.push(pair);
+    }
+  }
+
+  for (const pair of allPairs) {
+    if (relatedComparisons.length >= 6) break;
+    if (!seenRelated.has(pair.slug)) {
+      seenRelated.add(pair.slug);
+      relatedComparisons.push(pair);
+    }
+  }
 
   const uniqueCategoryLinks = Array.from(
     new Map(
@@ -295,9 +324,11 @@ export default function CompareDetailView({
           <h2 className="mt-2 font-serif text-xl font-semibold text-zinc-950 sm:text-2xl">
             {verdict.headline}
           </h2>
-          <p className="mt-2 max-w-4xl text-sm leading-relaxed text-zinc-700">
-            {verdict.summary}
-          </p>
+          <div className="mt-3 max-w-4xl space-y-3 text-sm leading-relaxed text-zinc-700">
+            {analysis.narrativeVerdictParagraphs.map((paragraph, idx) => (
+              <p key={idx}>{paragraph}</p>
+            ))}
+          </div>
         </div>
 
         {/* Exact Starting Price Delta & Free-Tier Availability Contrast */}
@@ -756,7 +787,7 @@ export default function CompareDetailView({
 
               <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-zinc-100 pt-4">
                 <a
-                  href={tool.affiliateUrl}
+                  href={tool.websiteUrl}
                   target="_blank"
                   rel="nofollow sponsored noopener"
                   className="inline-flex flex-1 items-center justify-center gap-2 bg-blue-700 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-800"

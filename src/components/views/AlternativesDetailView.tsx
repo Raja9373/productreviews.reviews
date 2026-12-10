@@ -373,7 +373,7 @@ export default function AlternativesDetailView({
                     </Link>
 
                     <a
-                      href={alt.affiliateUrl}
+                      href={alt.websiteUrl}
                       target="_blank"
                       rel="nofollow sponsored noopener"
                       className="inline-flex items-center gap-1.5 border border-blue-200 bg-blue-50/50 px-4 py-2.5 text-xs font-semibold text-blue-800 transition-colors hover:border-blue-700 hover:bg-blue-700 hover:text-white"

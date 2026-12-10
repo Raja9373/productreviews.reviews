@@ -43,6 +43,57 @@ const nextConfig: NextConfig = {
         destination: "/",
         statusCode: 301,
       },
+      // 4. Legacy sitemap paths to canonical sitemap.xml
+      {
+        source: "/sitemap-main.xml",
+        destination: "https://productreviews.review/sitemap.xml",
+        statusCode: 301,
+      },
+      {
+        source: "/sitemap_index.xml",
+        destination: "https://productreviews.review/sitemap.xml",
+        statusCode: 301,
+      },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/faq-manifest.json",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
+      {
+        source: "/_next/static/immutable/media/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex",
+          },
+        ],
+      },
+      {
+        source: "/go/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
+      {
+        source: "/api/:path*",
+        headers: [
+          {
+            key: "X-Robots-Tag",
+            value: "noindex, nofollow",
+          },
+        ],
+      },
     ];
   },
 };

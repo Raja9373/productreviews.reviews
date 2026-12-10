@@ -581,7 +581,7 @@ export default function BestCategoryView({
                     )}
 
                     <a
-                      href={tool.affiliateUrl}
+                      href={tool.websiteUrl}
                       target="_blank"
                       rel="nofollow sponsored noopener"
                       className="inline-flex w-full items-center justify-center gap-1.5 border border-zinc-200 bg-[#FAF9F6] px-3.5 py-2 text-xs font-medium text-zinc-700 transition-colors hover:border-zinc-400 hover:text-zinc-950"
