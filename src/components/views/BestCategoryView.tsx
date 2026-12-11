@@ -13,12 +13,12 @@ import {
 import {
   formatVerifiedMonthYear,
   getBestCategoryLabel,
-  getBestCategoryTitle,
   getTranslations,
   localizeHref,
   SITE_URL,
   type Locale,
 } from "@/lib/i18n";
+import { getBestCategorySeo } from "@/lib/seoOverrides";
 import {
   BEST_CATEGORY_SLUGS,
   getComparisonSlug,
@@ -175,7 +175,7 @@ export default function BestCategoryView({
 }: BestCategoryViewProps) {
   const t = getTranslations(locale);
   const label = getBestCategoryLabel(slug, locale);
-  const pageTitle = getBestCategoryTitle(slug, locale);
+  const pageTitle = getBestCategorySeo(slug, tools, locale).h1;
   const basePath = `/best/${slug}`;
   const canonicalUrl = `${SITE_URL}${localizeHref(locale, basePath)}`;
   const verifiedDate = getLatestVerifiedDate(...tools);

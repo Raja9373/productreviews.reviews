@@ -8,6 +8,7 @@ import {
   SECONDARY_LOCALES,
   SITE_URL,
 } from "@/lib/i18n";
+import { getAlternativesSeo } from "@/lib/seoOverrides";
 import { getAllTools, getAlternativesForTool } from "@/lib/tools";
 
 interface LocalizedAlternativesDetailProps {
@@ -40,29 +41,24 @@ export async function generateMetadata({
   const t = getTranslations(lang);
   const { tool, alternatives } = resolved;
   const basePath = `/alternatives/${tool.slug}`;
-  const topNames = alternatives
-    .slice(0, 3)
-    .map((alt) => alt.name)
-    .join(", ");
-  const title = `${t.alternatives.bestPrefix} ${tool.name} ${t.alternatives.alternativesInYearSuffix}`;
-  const description = `${alternatives.length} ${t.alternatives.alternativesToPrefix} ${tool.name} (${t.categories[tool.category]} · ${tool.startingPrice}): ${topNames}. ${t.alternatives.hubSubtitle}`;
+  const seo = getAlternativesSeo(tool, alternatives, lang);
 
   return {
-    title,
-    description,
+    title: { absolute: seo.title },
+    description: seo.description,
     alternates: getHreflangAlternates(basePath, lang),
     openGraph: {
       type: "article",
       locale: t.ogLocale,
       url: `${SITE_URL}/${lang}${basePath}`,
       siteName: "productreviews.review",
-      title: `${title} | productreviews.review`,
-      description,
+      title: seo.title,
+      description: seo.description,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | productreviews.review`,
-      description,
+      title: seo.title,
+      description: seo.description,
     },
   };
 }

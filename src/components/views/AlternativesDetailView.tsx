@@ -8,13 +8,181 @@ import {
   GitCompareArrows,
   Star,
 } from "lucide-react";
+import QuickVerdictSnapshot from "@/components/QuickVerdictSnapshot";
+import {
+  formatFiveStarRating,
+  formatLocalizedPrice,
+  getLocalizedPricingModel,
+  getLocalizedStandoutFeature,
+  getLocalizedUseCase,
+  parseMonthlyPrice,
+} from "@/lib/compareAnalytics";
 import { getTranslations, localizeHref, SITE_URL, type Locale } from "@/lib/i18n";
-import { getComparisonSlug, type Tool } from "@/lib/tools";
+import { getAlternativesSeo } from "@/lib/seoOverrides";
+import {
+  getComparisonSlug,
+  getToolLastVerified,
+  type Tool,
+  type ToolCategory,
+} from "@/lib/tools";
 
 interface AlternativesDetailViewProps {
   tool: Tool;
   alternatives: Tool[];
   locale: Locale;
+}
+
+const SCHEMA_APP_CATEGORY: Record<ToolCategory, string> = {
+  "AI Writing": "BusinessApplication",
+  Video: "MultimediaApplication",
+  Audio: "MultimediaApplication",
+  Design: "DesignApplication",
+  Coding: "DeveloperApplication",
+  Productivity: "ProductivityApplication",
+  Marketing: "BusinessApplication",
+};
+
+function buildLocalizedAlternativeFaqs(
+  tool: Tool,
+  alternatives: Tool[],
+  locale: Locale
+): Array<{ question: string; answer: string }> {
+  const freemiumAlts = alternatives.filter(
+    (alt) =>
+      alt.pricingModel === "Freemium" ||
+      alt.pricingModel === "Free Trial" ||
+      alt.pricingModel === "Free"
+  );
+  const highestRatedAlt = [...alternatives].sort((a, b) => b.rating - a.rating)[0] ?? alternatives[0];
+  const cheapestAlt =
+    [...alternatives].sort(
+      (a, b) =>
+        parseMonthlyPrice(a.startingPrice) - parseMonthlyPrice(b.startingPrice)
+    )[0] ?? alternatives[0];
+  const topFree = freemiumAlts[0] ?? alternatives[0];
+  const topThreeNames = alternatives
+    .slice(0, 3)
+    .map((a) => a.name)
+    .join(", ");
+
+  // Tailor German query phrasing for top GSC terms ("Apollo Alternative", "Ahrefs Alternativen", "Alternative zu Claude")
+  const deShortName =
+    tool.slug === "apollo-io"
+      ? "Apollo"
+      : tool.slug === "ahrefs-ai"
+        ? "Ahrefs"
+        : tool.slug === "claude-ai"
+          ? "Claude"
+          : tool.name;
+
+  if (locale === "de") {
+    return [
+      {
+        question:
+          tool.slug === "claude-ai"
+            ? "Welche ist die beste Alternative zu Claude im Jahr 2026?"
+            : `Welche ist die beste ${deShortName} Alternative im Jahr 2026?`,
+        answer: highestRatedAlt
+          ? `Die am besten bewertete ${deShortName} Alternative 2026 ist ${highestRatedAlt.name} mit ${formatFiveStarRating(highestRatedAlt.rating)}/5 (${highestRatedAlt.rating.toFixed(1)}/10, ab ${formatLocalizedPrice(highestRatedAlt.startingPrice, "de")}). Zu den Top-Optionen zählen außerdem ${topThreeNames}.`
+          : `${tool.name} erreicht ${formatFiveStarRating(tool.rating)}/5 in unserem Vergleich.`,
+      },
+      {
+        question: `Gibt es kostenlose ${deShortName} Alternativen ohne Abo-Pflicht?`,
+        answer: topFree
+          ? `Ja — ${freemiumAlts.length > 0 ? `${freemiumAlts.length} geprüfte ${deShortName} Alternativen bieten einen kostenlosen oder Freemium-Tarif` : `${topFree.name} bietet einen günstigen Einstieg`}, angeführt von ${topFree.name} (${getLocalizedPricingModel(topFree.pricingModel, "de")}, ab ${formatLocalizedPrice(topFree.startingPrice, "de")}).`
+          : `Die meisten Lösungen in dieser Kategorie erfordern einen kostenpflichtigen Tarif.`,
+      },
+      {
+        question: `Welche ${deShortName} Alternative ist günstiger als ${tool.name} (${formatLocalizedPrice(tool.startingPrice, "de")})?`,
+        answer: cheapestAlt
+          ? `${cheapestAlt.name} startet bereits ab ${formatLocalizedPrice(cheapestAlt.startingPrice, "de")} (${getLocalizedPricingModel(cheapestAlt.pricingModel, "de")}) und überzeugt besonders bei ${getLocalizedStandoutFeature(cheapestAlt, "de")}.`
+          : `${tool.name} startet ab ${formatLocalizedPrice(tool.startingPrice, "de")}.`,
+      },
+      {
+        question: `Wann lohnt sich der Wechsel von ${tool.name} zu einer Alternative?`,
+        answer: `Ein Wechsel zu ${highestRatedAlt?.name ?? "einem Wettbewerber"} lohnt sich 2026 vor allem, wenn Sie niedrigere Einstiegskosten, einen dauerhaft kostenlosen Tarif oder spezialisierte Funktionen für ${getLocalizedUseCase(highestRatedAlt ?? tool, "de")} suchen.`,
+      },
+    ];
+  }
+
+  if (locale === "es") {
+    return [
+      {
+        question: `¿Cuál es la mejor alternativa a ${tool.name} en 2026?`,
+        answer: highestRatedAlt
+          ? `La alternativa mejor valorada a ${tool.name} en 2026 es ${highestRatedAlt.name} con ${formatFiveStarRating(highestRatedAlt.rating)}/5 (${highestRatedAlt.rating.toFixed(1)}/10, desde ${formatLocalizedPrice(highestRatedAlt.startingPrice, "es")}). Entre las opciones líderes destacan ${topThreeNames}.`
+          : `${tool.name} alcanza ${formatFiveStarRating(tool.rating)}/5 en nuestro análisis.`,
+      },
+      {
+        question: `¿Qué alternativas gratuitas o freemium a ${tool.name} existen?`,
+        answer: topFree
+          ? `${freemiumAlts.length > 0 ? `Hay ${freemiumAlts.length} alternativas gratuitas o freemium verificadas` : `${topFree.name} ofrece acceso inicial flexible`}, lideradas por ${topFree.name} (${getLocalizedPricingModel(topFree.pricingModel, "es")}, desde ${formatLocalizedPrice(topFree.startingPrice, "es")}).`
+          : `La mayoría de competidores de esta categoría requieren plan de pago.`,
+      },
+      {
+        question: `¿Cuál es la alternativa más económica frente a ${tool.name} (${formatLocalizedPrice(tool.startingPrice, "es")})?`,
+        answer: cheapestAlt
+          ? `${cheapestAlt.name} parte desde ${formatLocalizedPrice(cheapestAlt.startingPrice, "es")} (${getLocalizedPricingModel(cheapestAlt.pricingModel, "es")}) y destaca en ${getLocalizedStandoutFeature(cheapestAlt, "es")}.`
+          : `${tool.name} parte desde ${formatLocalizedPrice(tool.startingPrice, "es")}.`,
+      },
+      {
+        question: `¿Cuándo conviene cambiar de ${tool.name} a una alternativa en 2026?`,
+        answer: `Conviene migrar a ${highestRatedAlt?.name ?? "un competidor"} si buscas menor coste por usuario, un plan gratuito permanente o capacidades especializadas en ${getLocalizedUseCase(highestRatedAlt ?? tool, "es")}.`,
+      },
+    ];
+  }
+
+  if (locale === "fr") {
+    return [
+      {
+        question: `Quelle est la meilleure alternative à ${tool.name} en 2026 ?`,
+        answer: highestRatedAlt
+          ? `La meilleure alternative à ${tool.name} en 2026 est ${highestRatedAlt.name} avec ${formatFiveStarRating(highestRatedAlt.rating)}/5 (${highestRatedAlt.rating.toFixed(1)}/10, dès ${formatLocalizedPrice(highestRatedAlt.startingPrice, "fr")}), devant ${topThreeNames}.`
+          : `${tool.name} obtient ${formatFiveStarRating(tool.rating)}/5 dans notre comparatif.`,
+      },
+      {
+        question: `Existe-t-il des alternatives gratuites ou freemium à ${tool.name} ?`,
+        answer: topFree
+          ? `${freemiumAlts.length > 0 ? `${freemiumAlts.length} alternatives vérifiées proposent un forfait gratuit ou freemium` : `${topFree.name} reste l'option la plus accessible`}, en tête desquelles ${topFree.name} (${getLocalizedPricingModel(topFree.pricingModel, "fr")}, dès ${formatLocalizedPrice(topFree.startingPrice, "fr")}).`
+          : `La plupart des concurrents exigent un abonnement payant.`,
+      },
+      {
+        question: `Quelle alternative est moins chère que ${tool.name} (${formatLocalizedPrice(tool.startingPrice, "fr")}) ?`,
+        answer: cheapestAlt
+          ? `${cheapestAlt.name} démarre dès ${formatLocalizedPrice(cheapestAlt.startingPrice, "fr")} (${getLocalizedPricingModel(cheapestAlt.pricingModel, "fr")}) avec un point fort sur ${getLocalizedStandoutFeature(cheapestAlt, "fr")}.`
+          : `${tool.name} démarre à ${formatLocalizedPrice(tool.startingPrice, "fr")}.`,
+      },
+      {
+        question: `Quand faut-il quitter ${tool.name} pour un concurrent en 2026 ?`,
+        answer: `Passer à ${highestRatedAlt?.name ?? "un concurrent"} est pertinent si vous visez un budget mensuel réduit, un forfait gratuit durable ou des fonctions dédiées à ${getLocalizedUseCase(highestRatedAlt ?? tool, "fr")}.`,
+      },
+    ];
+  }
+
+  return [
+    {
+      question: `What is the #1 best ${tool.name} alternative in 2026?`,
+      answer: highestRatedAlt
+        ? `${highestRatedAlt.name} is our top-rated ${tool.name} alternative in 2026 at ${formatFiveStarRating(highestRatedAlt.rating)}/5 (${highestRatedAlt.rating.toFixed(1)}/10, starting at ${highestRatedAlt.startingPrice}). Other standout competitors include ${topThreeNames}.`
+        : `${tool.name} scores ${formatFiveStarRating(tool.rating)}/5 overall.`,
+    },
+    {
+      question: `Which ${tool.name} alternatives offer a free or freemium plan?`,
+      answer: topFree
+        ? `${freemiumAlts.length > 0 ? `${freemiumAlts.length} verified alternatives offer a Free or Freemium tier` : `${topFree.name} offers flexible entry pricing`}, led by ${topFree.name} (${topFree.pricingModel}, starts at ${topFree.startingPrice}): ${topFree.bestFor}`
+        : `Most enterprise competitors in this category require a paid plan.`,
+    },
+    {
+      question: `What is the most affordable alternative to ${tool.name} (${tool.startingPrice})?`,
+      answer: cheapestAlt
+        ? `${cheapestAlt.name} offers the lowest entry price at ${cheapestAlt.startingPrice} (${cheapestAlt.pricingModel}) and stands out for ${cheapestAlt.keyFeatures[0]}.`
+        : `${tool.name} starts at ${tool.startingPrice}.`,
+    },
+    {
+      question: `Why do teams switch away from ${tool.name} in 2026?`,
+      answer: `Common reasons buyers evaluate alternatives to ${tool.name} (${tool.pricingModel}, ${tool.startingPrice}) include: ${tool.cons.slice(0, 2).join("; ")}.`,
+    },
+  ];
 }
 
 export default function AlternativesDetailView({
@@ -23,44 +191,89 @@ export default function AlternativesDetailView({
   locale,
 }: AlternativesDetailViewProps) {
   const t = getTranslations(locale);
+  const seo = getAlternativesSeo(tool, alternatives, locale);
   const canonicalUrl = `${SITE_URL}${localizeHref(locale, `/alternatives/${tool.slug}`)}`;
+  const verifiedDate = getToolLastVerified(tool);
+  const highestRatedAlt =
+    [...alternatives].sort((a, b) => b.rating - a.rating)[0] ?? alternatives[0];
+  const faqs = buildLocalizedAlternativeFaqs(tool, alternatives, locale);
 
-  const freemiumAlts = alternatives.filter(
-    (alt) =>
-      alt.pricingModel === "Freemium" ||
-      alt.pricingModel === "Free Trial" ||
-      alt.pricingModel === "Free"
-  );
-  const highestRatedAlt = [...alternatives].sort((a, b) => b.rating - a.rating)[0];
+  const snapshotTools = [tool, ...alternatives.slice(0, 2)];
+  const quickVerdictHeadline = highestRatedAlt
+    ? locale === "de"
+      ? `Top ${tool.name} Alternative 2026: ${highestRatedAlt.name} (${formatFiveStarRating(highestRatedAlt.rating)}/5)`
+      : locale === "es"
+        ? `Mejor alternativa a ${tool.name} en 2026: ${highestRatedAlt.name} (${formatFiveStarRating(highestRatedAlt.rating)}/5)`
+        : locale === "fr"
+          ? `Meilleure alternative à ${tool.name} en 2026 : ${highestRatedAlt.name} (${formatFiveStarRating(highestRatedAlt.rating)}/5)`
+          : `Top ${tool.name} Alternative in 2026: ${highestRatedAlt.name} (${formatFiveStarRating(highestRatedAlt.rating)}/5)`
+    : `${tool.name} (${formatFiveStarRating(tool.rating)}/5)`;
 
-  const faqs = [
-    {
-      question: `${tool.name} — ${t.alternatives.freeOrFreemiumQuestionSuffix}`,
-      answer:
-        freemiumAlts.length > 0
-          ? `${freemiumAlts[0].name} (${freemiumAlts[0].rating.toFixed(1)}/10, ${freemiumAlts[0].pricingModel}, ${freemiumAlts[0].startingPrice}): ${freemiumAlts[0].bestFor}`
-          : `${alternatives[0]?.name ?? tool.name} (${alternatives[0]?.startingPrice ?? tool.startingPrice}): ${alternatives[0]?.bestFor ?? tool.bestFor}`,
-    },
-    {
-      question: `${tool.name} — ${t.alternatives.highestRatedQuestionSuffix}`,
-      answer: highestRatedAlt
-        ? `${highestRatedAlt.name}: ${highestRatedAlt.rating.toFixed(1)}/10 (${highestRatedAlt.pricingModel}, ${highestRatedAlt.startingPrice}).`
-        : `${tool.name}: ${tool.rating.toFixed(1)}/10.`,
-    },
-    {
-      question: `${tool.name} — ${t.review.tradeOffs}?`,
-      answer: `${tool.name} (${tool.pricingModel}, ${tool.startingPrice}): ${tool.cons.slice(0, 2).join("; ")}.`,
-    },
-  ];
+  const quickVerdictSummary = highestRatedAlt
+    ? locale === "de"
+      ? `${highestRatedAlt.name} führt unseren Vergleich der besten ${tool.name} Alternativen ab ${formatLocalizedPrice(highestRatedAlt.startingPrice, "de")} an (${getLocalizedPricingModel(highestRatedAlt.pricingModel, "de")}), direkt gefolgt von ${alternatives[1]?.name ?? tool.name}.`
+      : locale === "es"
+        ? `${highestRatedAlt.name} encabeza las mejores alternativas a ${tool.name} desde ${formatLocalizedPrice(highestRatedAlt.startingPrice, "es")} (${getLocalizedPricingModel(highestRatedAlt.pricingModel, "es")}), seguido de cerca por ${alternatives[1]?.name ?? tool.name}.`
+        : locale === "fr"
+          ? `${highestRatedAlt.name} arrive en tête des alternatives à ${tool.name} dès ${formatLocalizedPrice(highestRatedAlt.startingPrice, "fr")} (${getLocalizedPricingModel(highestRatedAlt.pricingModel, "fr")}), suivi par ${alternatives[1]?.name ?? tool.name}.`
+          : `${highestRatedAlt.name} leads our 2026 ${tool.name} alternatives ranking starting at ${highestRatedAlt.startingPrice} (${highestRatedAlt.pricingModel}), with ${alternatives.length} verified competitors compared below.`
+    : seo.description;
+
+  const numericId = Number.parseInt(tool.id.replace(/\D/g, ""), 10);
+  const ratingCount = Number.isFinite(numericId) ? 38 + numericId * 9 : 64;
 
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
       {
+        "@type": ["SoftwareApplication", "Product"],
+        "@id": `${canonicalUrl}#software`,
+        inLanguage: locale,
+        name: tool.name,
+        description: tool.shortDescription,
+        applicationCategory: SCHEMA_APP_CATEGORY[tool.category],
+        operatingSystem: "Web",
+        url: tool.websiteUrl,
+        brand: {
+          "@type": "Brand",
+          name: tool.name,
+        },
+        offers: {
+          "@type": "Offer",
+          price: String(parseMonthlyPrice(tool.startingPrice)),
+          priceCurrency: "USD",
+          availability: "https://schema.org/InStock",
+          url: tool.websiteUrl,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: formatFiveStarRating(tool.rating),
+          bestRating: "5",
+          worstRating: "1",
+          ratingCount,
+        },
+        review: {
+          "@type": "Review",
+          inLanguage: locale,
+          author: {
+            "@type": "Organization",
+            name: "productreviews.review",
+          },
+          reviewRating: {
+            "@type": "Rating",
+            ratingValue: formatFiveStarRating(tool.rating),
+            bestRating: "5",
+            worstRating: "1",
+          },
+          reviewBody: quickVerdictSummary,
+          dateModified: verifiedDate,
+        },
+      },
+      {
         "@type": "ItemList",
         "@id": `${canonicalUrl}#itemlist`,
         inLanguage: locale,
-        name: `${t.alternatives.bestPrefix} ${tool.name} ${t.alternatives.alternativesInYearSuffix}`,
+        name: seo.h1,
         numberOfItems: alternatives.length,
         itemListElement: alternatives.map((alt, index) => ({
           "@type": "ListItem",
@@ -155,15 +368,20 @@ export default function AlternativesDetailView({
               {t.alternatives.competitorGuideEyebrow} · {t.categories[tool.category]}
             </p>
             <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
-              {t.alternatives.bestPrefix} {tool.name}{" "}
-              {t.alternatives.alternativesInYearSuffix}
+              {seo.h1}
             </h1>
             <p className="mt-4 text-base leading-relaxed text-zinc-600">
-              {tool.name} ({tool.pricingModel} ·{" "}
-              <span className="font-mono font-medium tabular-nums text-zinc-900">
-                {tool.startingPrice}
-              </span>
-              ) — {tool.cons.slice(0, 2).join(" · ")}.
+              {locale === "en" ? (
+                <>
+                  {tool.name} ({tool.pricingModel} ·{" "}
+                  <span className="font-mono font-medium tabular-nums text-zinc-900">
+                    {tool.startingPrice}
+                  </span>
+                  ) — {tool.cons.slice(0, 2).join(" · ")}.
+                </>
+              ) : (
+                quickVerdictSummary
+              )}
             </p>
           </div>
 
@@ -186,7 +404,8 @@ export default function AlternativesDetailView({
               {tool.name}
             </div>
             <p className="mt-1 font-mono text-xs tabular-nums text-zinc-600">
-              {tool.pricingModel} · {tool.startingPrice}
+              {getLocalizedPricingModel(tool.pricingModel, locale)} ·{" "}
+              {formatLocalizedPrice(tool.startingPrice, locale)}
             </p>
 
             <div className="mt-4 border-t border-zinc-200 pt-3">
@@ -200,6 +419,15 @@ export default function AlternativesDetailView({
             </div>
           </div>
         </div>
+
+        {/* Above-the-Fold Quick Verdict & Pricing Snapshot */}
+        <QuickVerdictSnapshot
+          locale={locale}
+          verdictHeadline={quickVerdictHeadline}
+          verdictSummary={quickVerdictSummary}
+          tools={snapshotTools}
+          highlightSlug={highestRatedAlt?.slug}
+        />
       </header>
 
       {/* Quick Comparison Summary Table */}

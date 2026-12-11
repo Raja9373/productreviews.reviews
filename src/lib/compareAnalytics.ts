@@ -601,114 +601,7 @@ function buildChooseReasons(
   return reasons;
 }
 
-function buildComparisonFaqs(
-  tool1: Tool,
-  tool2: Tool,
-  priceDelta: PriceDeltaAnalysis,
-  featureDiff: FeatureDiffAnalysis,
-  locale: Locale
-): ComparisonFaqItem[] {
-  const ratingDiff = Number(Math.abs(tool1.rating - tool2.rating).toFixed(1));
-  const higherTool =
-    tool1.rating > tool2.rating ? tool1 : tool2.rating > tool1.rating ? tool2 : null;
-  const lowerTool =
-    tool1.rating > tool2.rating ? tool2 : tool2.rating > tool1.rating ? tool1 : null;
-
-  const topUniqueA = featureDiff.uniqueAFeatures.slice(0, 2).join("; ");
-  const topUniqueB = featureDiff.uniqueBFeatures.slice(0, 2).join("; ");
-
-  if (locale === "es") {
-    return [
-      {
-        question: `¿Cuánto cuesta ${tool1.name} frente a ${tool2.name} y cuál tiene plan gratuito?`,
-        answer: `${priceDelta.headline}. ${priceDelta.freeTierContrast} ${tool1.name} ofrece ${tool1.pricingPlans.length} planes y ${tool2.name} ofrece ${tool2.pricingPlans.length} planes.`,
-      },
-      {
-        question: `¿Qué herramienta obtiene mejor puntuación: ${tool1.name} o ${tool2.name}?`,
-        answer: higherTool && lowerTool
-          ? `${higherTool.name} lidera con ${higherTool.rating.toFixed(1)}/10 frente a ${lowerTool.rating.toFixed(1)}/10 de ${lowerTool.name} (+${ratingDiff.toFixed(1)} puntos). ${higherTool.name} destaca por: ${higherTool.pros[0]}.`
-          : `Empate técnico con ${tool1.rating.toFixed(1)}/10 cada una. ${tool1.name} destaca por "${tool1.pros[0]}" y ${tool2.name} por "${tool2.pros[0]}".`,
-      },
-      {
-        question: `¿Qué funciones diferencian a ${tool1.name} de ${tool2.name}?`,
-        answer: `${tool1.name} aporta ${featureDiff.uniqueACount} capacidades diferenciadas (${topUniqueA || tool1.keyFeatures[0]}), mientras que ${tool2.name} ofrece ${featureDiff.uniqueBCount} funciones únicas (${topUniqueB || tool2.keyFeatures[0]}).`,
-      },
-      {
-        question: `¿Debo elegir ${tool1.name} o ${tool2.name} para mi equipo en 2026?`,
-        answer: `Elige ${tool1.name} si tu prioridad es: ${tool1.bestFor} (limitación principal: ${tool1.cons[0]}). Elige ${tool2.name} si encaja mejor con: ${tool2.bestFor} (limitación principal: ${tool2.cons[0]}).`,
-      },
-    ];
-  }
-
-  if (locale === "de") {
-    return [
-      {
-        question: `Wie hoch ist der Preisunterschied zwischen ${tool1.name} und ${tool2.name} und gibt es einen Free-Tarif?`,
-        answer: `${priceDelta.headline}. ${priceDelta.freeTierContrast} ${tool1.name} bietet ${tool1.pricingPlans.length} Tarifstufen, ${tool2.name} ${tool2.pricingPlans.length}.`,
-      },
-      {
-        question: `Welches Tool schneidet im Test besser ab: ${tool1.name} oder ${tool2.name}?`,
-        answer: higherTool && lowerTool
-          ? `${higherTool.name} liegt mit ${higherTool.rating.toFixed(1)}/10 vor ${lowerTool.name} (${lowerTool.rating.toFixed(1)}/10, +${ratingDiff.toFixed(1)} Punkte). Hauptstärke: ${higherTool.pros[0]}.`
-          : `Gleichstand bei ${tool1.rating.toFixed(1)}/10 Punkten. ${tool1.name} punktet mit "${tool1.pros[0]}", während ${tool2.name} mit "${tool2.pros[0]}" überzeugt.`,
-      },
-      {
-        question: `Welche Funktionen unterscheiden ${tool1.name} von ${tool2.name}?`,
-        answer: `${tool1.name} bringt ${featureDiff.uniqueACount} eigenständige Funktionen mit (${topUniqueA || tool1.keyFeatures[0]}), während ${tool2.name} ${featureDiff.uniqueBCount} exklusive Merkmale bietet (${topUniqueB || tool2.keyFeatures[0]}).`,
-      },
-      {
-        question: `Sollte ich 2026 ${tool1.name} oder ${tool2.name} wählen?`,
-        answer: `Wählen Sie ${tool1.name} für: ${tool1.bestFor} (Nachteil: ${tool1.cons[0]}). Wählen Sie ${tool2.name} für: ${tool2.bestFor} (Nachteil: ${tool2.cons[0]}).`,
-      },
-    ];
-  }
-
-  if (locale === "fr") {
-    return [
-      {
-        question: `Quel est l'écart de prix entre ${tool1.name} et ${tool2.name}, et existe-t-il une offre gratuite ?`,
-        answer: `${priceDelta.headline}. ${priceDelta.freeTierContrast} ${tool1.name} propose ${tool1.pricingPlans.length} formules contre ${tool2.pricingPlans.length} pour ${tool2.name}.`,
-      },
-      {
-        question: `Quel outil obtient la meilleure note : ${tool1.name} ou ${tool2.name} ?`,
-        answer: higherTool && lowerTool
-          ? `${higherTool.name} l'emporte avec ${higherTool.rating.toFixed(1)}/10 contre ${lowerTool.rating.toFixed(1)}/10 pour ${lowerTool.name} (+${ratingDiff.toFixed(1)} pt). Atout majeur : ${higherTool.pros[0]}.`
-          : `Égalité parfaite à ${tool1.rating.toFixed(1)}/10. ${tool1.name} brille sur "${tool1.pros[0]}", tandis que ${tool2.name} se distingue par "${tool2.pros[0]}".`,
-      },
-      {
-        question: `Quelles fonctionnalités différencient ${tool1.name} de ${tool2.name} ?`,
-        answer: `${tool1.name} inclut ${featureDiff.uniqueACount} capacités distinctes (${topUniqueA || tool1.keyFeatures[0]}), alors que ${tool2.name} apporte ${featureDiff.uniqueBCount} fonctionnalités propres (${topUniqueB || tool2.keyFeatures[0]}).`,
-      },
-      {
-        question: `Faut-il choisir ${tool1.name} ou ${tool2.name} en 2026 ?`,
-        answer: `Choisissez ${tool1.name} si vous visez : ${tool1.bestFor} (limite clé : ${tool1.cons[0]}). Choisissez ${tool2.name} pour : ${tool2.bestFor} (limite clé : ${tool2.cons[0]}).`,
-      },
-    ];
-  }
-
-  return [
-    {
-      question: `How much does ${tool1.name} cost compared to ${tool2.name}, and which has a free tier?`,
-      answer: `${priceDelta.headline}. ${priceDelta.freeTierContrast} ${tool1.name} offers ${tool1.pricingPlans.length} plans while ${tool2.name} offers ${tool2.pricingPlans.length} plans.`,
-    },
-    {
-      question: `Which scores higher in independent testing: ${tool1.name} or ${tool2.name}?`,
-      answer: higherTool && lowerTool
-        ? `${higherTool.name} leads with ${higherTool.rating.toFixed(1)}/10 compared to ${lowerTool.rating.toFixed(1)}/10 for ${lowerTool.name} (+${ratingDiff.toFixed(1)} point advantage). ${higherTool.name}'s top verified strength is: ${higherTool.pros[0]}.`
-        : `Both platforms tie at ${tool1.rating.toFixed(1)}/10 overall. ${tool1.name} stands out for "${tool1.pros[0]}", while ${tool2.name} excels at "${tool2.pros[0]}".`,
-    },
-    {
-      question: `What key features differentiate ${tool1.name} from ${tool2.name}?`,
-      answer: `${tool1.name} brings ${featureDiff.uniqueACount} distinct capabilities (${topUniqueA || tool1.keyFeatures[0]}), whereas ${tool2.name} includes ${featureDiff.uniqueBCount} unique capabilities (${topUniqueB || tool2.keyFeatures[0]}), with ${featureDiff.sharedCount} overlapping workflow areas.`,
-    },
-    {
-      question: `Should I choose ${tool1.name} or ${tool2.name} for my workflow in 2026?`,
-      answer: `Choose ${tool1.name} if your priority is: ${tool1.bestFor} (main trade-off: ${tool1.cons[0]}). Choose ${tool2.name} if your workflow aligns with: ${tool2.bestFor} (main trade-off: ${tool2.cons[0]}).`,
-    },
-  ];
-}
-
-const LOCALIZED_PRICING_MODEL: Record<Locale, Record<PricingModel, string>> = {
+export const LOCALIZED_PRICING_MODEL: Record<Locale, Record<PricingModel, string>> = {
   en: {
     Freemium: "Freemium",
     Paid: "Paid",
@@ -717,25 +610,25 @@ const LOCALIZED_PRICING_MODEL: Record<Locale, Record<PricingModel, string>> = {
   },
   es: {
     Freemium: "Freemium",
-    Paid: "de pago",
-    "Free Trial": "con prueba gratuita",
-    Free: "gratuito",
+    Paid: "De pago",
+    "Free Trial": "Prueba gratuita",
+    Free: "Gratis",
   },
   de: {
     Freemium: "Freemium",
-    Paid: "kostenpflichtig",
-    "Free Trial": "mit Testphase",
-    Free: "kostenlos",
+    Paid: "Kostenpflichtig",
+    "Free Trial": "Kostenlose Testphase",
+    Free: "Kostenlos",
   },
   fr: {
     Freemium: "Freemium",
-    Paid: "payant",
-    "Free Trial": "avec essai gratuit",
-    Free: "gratuit",
+    Paid: "Payant",
+    "Free Trial": "Essai gratuit",
+    Free: "Gratuit",
   },
 };
 
-const CATEGORY_WORKFLOW_USECASE: Record<Locale, Record<ToolCategory, string>> = {
+export const CATEGORY_WORKFLOW_USECASE: Record<Locale, Record<ToolCategory, string>> = {
   en: {
     "AI Writing": "long-form content drafting, tone consistency, and SEO copy workflows",
     Video: "AI video generation, presenter avatars, and automated editing pipelines",
@@ -774,35 +667,49 @@ const CATEGORY_WORKFLOW_USECASE: Record<Locale, Record<ToolCategory, string>> = 
   },
 };
 
-function formatLocalizedPrice(priceStr: string, locale: Locale): string {
+export function formatLocalizedPrice(priceStr: string, locale: Locale): string {
   if (locale === "es") {
     return priceStr
+      .replace(/\/member\/mo\b/gi, "/miembro/mes")
+      .replace(/\/user\/mo\b/gi, "/usuario/mes")
       .replace(/\/mo\b/gi, "/mes")
       .replace(/\/yr\b/gi, "/año")
       .replace(/\/user\b/gi, "/usuario")
-      .replace(/\bCustom\b/gi, "a medida")
+      .replace(/\bCustom\b/gi, "A medida")
       .replace(/\bFree\b/gi, "Gratis");
   }
   if (locale === "de") {
     return priceStr
+      .replace(/\/member\/mo\b/gi, "/Mitglied/Monat")
+      .replace(/\/user\/mo\b/gi, "/Nutzer/Monat")
       .replace(/\/mo\b/gi, "/Monat")
       .replace(/\/yr\b/gi, "/Jahr")
       .replace(/\/user\b/gi, "/Nutzer")
-      .replace(/\bCustom\b/gi, "individuell")
+      .replace(/\bCustom\b/gi, "Individuell")
       .replace(/\bFree\b/gi, "Kostenlos");
   }
   if (locale === "fr") {
     return priceStr
+      .replace(/\/member\/mo\b/gi, "/membre/mois")
+      .replace(/\/user\/mo\b/gi, "/utilisateur/mois")
       .replace(/\/mo\b/gi, "/mois")
       .replace(/\/yr\b/gi, "/an")
       .replace(/\/user\b/gi, "/utilisateur")
-      .replace(/\bCustom\b/gi, "sur devis")
+      .replace(/\bCustom\b/gi, "Sur devis")
       .replace(/\bFree\b/gi, "Gratuit");
   }
   return priceStr;
 }
 
-function detectToolWorkflowTopics(tool: Tool, locale: Locale): string[] {
+export function formatFiveStarRating(ratingOutOf10: number): string {
+  return (ratingOutOf10 / 2).toFixed(1);
+}
+
+export function getLocalizedPricingModel(model: PricingModel, locale: Locale): string {
+  return LOCALIZED_PRICING_MODEL[locale][model];
+}
+
+export function detectToolWorkflowTopics(tool: Tool, locale: Locale): string[] {
   const found: string[] = [];
   const corpus = [...tool.keyFeatures, ...tool.pros];
   for (const topic of DOMAIN_TOPICS) {
@@ -817,12 +724,158 @@ function detectToolWorkflowTopics(tool: Tool, locale: Locale): string[] {
   return found;
 }
 
+export function getLocalizedUseCase(tool: Tool, locale: Locale): string {
+  if (locale === "en") return tool.bestFor;
+  const topics = detectToolWorkflowTopics(tool, locale);
+  const categoryFlow = CATEGORY_WORKFLOW_USECASE[locale][tool.category];
+  if (topics.length > 0) {
+    return `${joinTopics(topics, locale, categoryFlow)} (${categoryFlow})`;
+  }
+  return categoryFlow.charAt(0).toUpperCase() + categoryFlow.slice(1);
+}
+
+export function getLocalizedStandoutFeature(tool: Tool, locale: Locale): string {
+  if (locale === "en") return tool.keyFeatures[0] ?? tool.tagline;
+  const topics = detectToolWorkflowTopics(tool, locale);
+  if (topics.length > 0) {
+    return joinTopics(topics, locale, CATEGORY_WORKFLOW_USECASE[locale][tool.category]);
+  }
+  const catFlow = CATEGORY_WORKFLOW_USECASE[locale][tool.category];
+  return catFlow.charAt(0).toUpperCase() + catFlow.slice(1);
+}
+
 function joinTopics(topics: string[], locale: Locale, fallback: string): string {
   if (topics.length === 0) return fallback;
   if (topics.length === 1) return topics[0];
   const conj =
     locale === "es" ? "y" : locale === "de" ? "und" : locale === "fr" ? "et" : "and";
   return `${topics[0]} ${conj} ${topics[1]}`;
+}
+
+function buildComparisonFaqs(
+  tool1: Tool,
+  tool2: Tool,
+  priceDelta: PriceDeltaAnalysis,
+  featureDiff: FeatureDiffAnalysis,
+  locale: Locale
+): ComparisonFaqItem[] {
+  const ratingDiff = Number(Math.abs(tool1.rating - tool2.rating).toFixed(1));
+  const higherTool =
+    tool1.rating > tool2.rating ? tool1 : tool2.rating > tool1.rating ? tool2 : null;
+  const lowerTool =
+    tool1.rating > tool2.rating ? tool2 : tool2.rating > tool1.rating ? tool1 : null;
+
+  const topUniqueA = featureDiff.uniqueAFeatures.slice(0, 2).join("; ");
+  const topUniqueB = featureDiff.uniqueBFeatures.slice(0, 2).join("; ");
+
+  const topics1 = joinTopics(
+    detectToolWorkflowTopics(tool1, locale),
+    locale,
+    CATEGORY_WORKFLOW_USECASE[locale][tool1.category]
+  );
+  const topics2 = joinTopics(
+    detectToolWorkflowTopics(tool2, locale),
+    locale,
+    CATEGORY_WORKFLOW_USECASE[locale][tool2.category]
+  );
+  const useCase1 = CATEGORY_WORKFLOW_USECASE[locale][tool1.category];
+  const useCase2 = CATEGORY_WORKFLOW_USECASE[locale][tool2.category];
+  const price1 = formatLocalizedPrice(tool1.startingPrice, locale);
+  const price2 = formatLocalizedPrice(tool2.startingPrice, locale);
+
+  if (locale === "es") {
+    return [
+      {
+        question: `¿Cuánto cuesta ${tool1.name} frente a ${tool2.name} en 2026 y cuál tiene plan gratuito?`,
+        answer: `${priceDelta.headline}. ${priceDelta.freeTierContrast} ${tool1.name} ofrece ${tool1.pricingPlans.length} planes desde ${price1} y ${tool2.name} ofrece ${tool2.pricingPlans.length} planes desde ${price2}.`,
+      },
+      {
+        question: `¿Cuál es mejor en 2026: ${tool1.name} o ${tool2.name}?`,
+        answer:
+          higherTool && lowerTool
+            ? `${higherTool.name} obtiene una valoración superior de ${formatFiveStarRating(higherTool.rating)}/5 (${higherTool.rating.toFixed(1)}/10) frente a ${formatFiveStarRating(lowerTool.rating)}/5 (${lowerTool.rating.toFixed(1)}/10) de ${lowerTool.name}, una ventaja de +${ratingDiff.toFixed(1)} puntos en nuestras pruebas.`
+            : `Ambas empatan con ${formatFiveStarRating(tool1.rating)}/5 (${tool1.rating.toFixed(1)}/10); ${tool1.name} sobresale en ${topics1} mientras que ${tool2.name} destaca en ${topics2}.`,
+      },
+      {
+        question: `¿Qué funciones diferencian a ${tool1.name} de ${tool2.name}?`,
+        answer: `${tool1.name} aporta ${featureDiff.uniqueACount} capacidades exclusivas centradas en ${topics1}, mientras que ${tool2.name} incluye ${featureDiff.uniqueBCount} funciones propias orientadas a ${topics2}, con ${featureDiff.sharedCount} áreas compartidas.`,
+      },
+      {
+        question: `¿Debo elegir ${tool1.name} o ${tool2.name} para mi flujo de trabajo?`,
+        answer: `Elige ${tool1.name} (${price1}) si priorizas ${useCase1} y ${topics1}. Elige ${tool2.name} (${price2}) si tu equipo se enfoca en ${useCase2} y ${topics2}.`,
+      },
+    ];
+  }
+
+  if (locale === "de") {
+    return [
+      {
+        question: `Wie hoch ist der Preisunterschied zwischen ${tool1.name} und ${tool2.name} 2026 und gibt es einen kostenlosen Tarif?`,
+        answer: `${priceDelta.headline}. ${priceDelta.freeTierContrast} ${tool1.name} umfasst ${tool1.pricingPlans.length} Tarife ab ${price1}, während ${tool2.name} ${tool2.pricingPlans.length} Tarife ab ${price2} bietet.`,
+      },
+      {
+        question: `Was ist 2026 besser im Test: ${tool1.name} oder ${tool2.name}?`,
+        answer:
+          higherTool && lowerTool
+            ? `${higherTool.name} liegt im Redaktionstest mit ${formatFiveStarRating(higherTool.rating)}/5 (${higherTool.rating.toFixed(1)}/10) vor ${lowerTool.name} mit ${formatFiveStarRating(lowerTool.rating)}/5 (${lowerTool.rating.toFixed(1)}/10) — ein Vorsprung von +${ratingDiff.toFixed(1)} Punkten.`
+            : `Beide Tools erreichen starke ${formatFiveStarRating(tool1.rating)}/5 (${tool1.rating.toFixed(1)}/10); ${tool1.name} glänzt bei ${topics1}, während ${tool2.name} bei ${topics2} punktet.`,
+      },
+      {
+        question: `Welche Funktionen unterscheiden ${tool1.name} von ${tool2.name}?`,
+        answer: `${tool1.name} bietet ${featureDiff.uniqueACount} eigenständige Stärken rund um ${topics1}, während ${tool2.name} ${featureDiff.uniqueBCount} exklusive Fähigkeiten im Bereich ${topics2} liefert (${featureDiff.sharedCount} gemeinsame Kernbereiche).`,
+      },
+      {
+        question: `Sollte ich 2026 ${tool1.name} oder ${tool2.name} für mein Team wählen?`,
+        answer: `Wählen Sie ${tool1.name} (ab ${price1}), wenn ${useCase1} und ${topics1} im Vordergrund stehen. Entscheiden Sie sich für ${tool2.name} (ab ${price2}), wenn Ihr Fokus auf ${useCase2} und ${topics2} liegt.`,
+      },
+    ];
+  }
+
+  if (locale === "fr") {
+    return [
+      {
+        question: `Quel est l'écart de prix entre ${tool1.name} et ${tool2.name} en 2026, et existe-t-il une offre gratuite ?`,
+        answer: `${priceDelta.headline}. ${priceDelta.freeTierContrast} ${tool1.name} propose ${tool1.pricingPlans.length} formules dès ${price1} contre ${tool2.pricingPlans.length} formules dès ${price2} pour ${tool2.name}.`,
+      },
+      {
+        question: `Quel outil est meilleur en 2026 : ${tool1.name} ou ${tool2.name} ?`,
+        answer:
+          higherTool && lowerTool
+            ? `${higherTool.name} obtient la meilleure note avec ${formatFiveStarRating(higherTool.rating)}/5 (${higherTool.rating.toFixed(1)}/10) face à ${formatFiveStarRating(lowerTool.rating)}/5 (${lowerTool.rating.toFixed(1)}/10) pour ${lowerTool.name} (+${ratingDiff.toFixed(1)} pt).`
+            : `Égalité à ${formatFiveStarRating(tool1.rating)}/5 (${tool1.rating.toFixed(1)}/10) ; ${tool1.name} se démarque sur ${topics1} tandis que ${tool2.name} excelle sur ${topics2}.`,
+      },
+      {
+        question: `Quelles fonctionnalités différencient ${tool1.name} de ${tool2.name} ?`,
+        answer: `${tool1.name} intègre ${featureDiff.uniqueACount} capacités propres autour de ${topics1}, alors que ${tool2.name} apporte ${featureDiff.uniqueBCount} atouts exclusifs sur ${topics2}, pour ${featureDiff.sharedCount} domaines partagés.`,
+      },
+      {
+        question: `Faut-il choisir ${tool1.name} ou ${tool2.name} pour votre équipe en 2026 ?`,
+        answer: `Optez pour ${tool1.name} (dès ${price1}) si votre priorité porte sur ${useCase1} et ${topics1}. Choisissez ${tool2.name} (dès ${price2}) pour privilégier ${useCase2} et ${topics2}.`,
+      },
+    ];
+  }
+
+  return [
+    {
+      question: `How much does ${tool1.name} cost compared to ${tool2.name} in 2026, and which has a free tier?`,
+      answer: `${priceDelta.headline}. ${priceDelta.freeTierContrast} ${tool1.name} offers ${tool1.pricingPlans.length} plans while ${tool2.name} offers ${tool2.pricingPlans.length} plans.`,
+    },
+    {
+      question: `Which is better in 2026: ${tool1.name} or ${tool2.name}?`,
+      answer:
+        higherTool && lowerTool
+          ? `${higherTool.name} leads with ${formatFiveStarRating(higherTool.rating)}/5 (${higherTool.rating.toFixed(1)}/10) compared to ${formatFiveStarRating(lowerTool.rating)}/5 (${lowerTool.rating.toFixed(1)}/10) for ${lowerTool.name} (+${ratingDiff.toFixed(1)} point advantage). ${higherTool.name}'s top verified strength is: ${higherTool.pros[0]}.`
+          : `Both platforms tie at ${formatFiveStarRating(tool1.rating)}/5 (${tool1.rating.toFixed(1)}/10) overall. ${tool1.name} stands out for "${tool1.pros[0]}", while ${tool2.name} excels at "${tool2.pros[0]}".`,
+    },
+    {
+      question: `What key features differentiate ${tool1.name} from ${tool2.name}?`,
+      answer: `${tool1.name} brings ${featureDiff.uniqueACount} distinct capabilities (${topUniqueA || tool1.keyFeatures[0]}), whereas ${tool2.name} includes ${featureDiff.uniqueBCount} unique capabilities (${topUniqueB || tool2.keyFeatures[0]}), with ${featureDiff.sharedCount} overlapping workflow areas.`,
+    },
+    {
+      question: `Should I choose ${tool1.name} or ${tool2.name} for my workflow in 2026?`,
+      answer: `Choose ${tool1.name} if your priority is: ${tool1.bestFor} (main trade-off: ${tool1.cons[0]}). Choose ${tool2.name} if your workflow aligns with: ${tool2.bestFor} (main trade-off: ${tool2.cons[0]}).`,
+    },
+  ];
 }
 
 function buildNarrativeVerdictParagraphs(

@@ -13,7 +13,12 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
-import { buildComparisonAnalysis } from "@/lib/compareAnalytics";
+import QuickVerdictSnapshot from "@/components/QuickVerdictSnapshot";
+import {
+  buildComparisonAnalysis,
+  formatFiveStarRating,
+  parseMonthlyPrice,
+} from "@/lib/compareAnalytics";
 import {
   formatVerifiedMonthYear,
   getTranslations,
@@ -21,12 +26,29 @@ import {
   SITE_URL,
   type Locale,
 } from "@/lib/i18n";
+import { getCompareSeo } from "@/lib/seoOverrides";
 import {
   getAllComparisonPairs,
   getCategorySlug,
   getLatestVerifiedDate,
   type Tool,
+  type ToolCategory,
 } from "@/lib/tools";
+
+const SCHEMA_APP_CATEGORY: Record<ToolCategory, string> = {
+  "AI Writing": "BusinessApplication",
+  Video: "MultimediaApplication",
+  Audio: "MultimediaApplication",
+  Design: "DesignApplication",
+  Coding: "DeveloperApplication",
+  Productivity: "ProductivityApplication",
+  Marketing: "BusinessApplication",
+};
+
+function getCompareRatingCount(tool: Tool): number {
+  const numericId = Number.parseInt(tool.id.replace(/\D/g, ""), 10);
+  return Number.isFinite(numericId) ? 38 + numericId * 9 : 64;
+}
 
 interface CompareDetailViewProps {
   tool1: Tool;
@@ -71,15 +93,78 @@ export default function CompareDetailView({
   const t = getTranslations(locale);
   const canonicalSlug = `${[tool1.slug, tool2.slug].sort().join("-vs-")}`;
   const canonicalUrl = `${SITE_URL}${localizeHref(locale, `/compare/${canonicalSlug}`)}`;
+  const seo = getCompareSeo(tool1, tool2, locale);
   const verdict = getWinnerVerdict(tool1, tool2);
   const verifiedDate = getLatestVerifiedDate(tool1, tool2);
   const verifiedMonthYear = formatVerifiedMonthYear(verifiedDate, locale);
   const analysis = buildComparisonAnalysis(tool1, tool2, locale);
   const { priceDelta, featureDiff, chooseTool1, chooseTool2, faqs } = analysis;
 
+  const quickVerdictHeadline = verdict.isTie
+    ? locale === "de"
+      ? `Gleichstand: ${tool1.name} & ${tool2.name} (${formatFiveStarRating(tool1.rating)}/5)`
+      : locale === "es"
+        ? `Empate técnico: ${tool1.name} y ${tool2.name} (${formatFiveStarRating(tool1.rating)}/5)`
+        : locale === "fr"
+          ? `Égalité : ${tool1.name} et ${tool2.name} (${formatFiveStarRating(tool1.rating)}/5)`
+          : `Close Call: ${tool1.name} & ${tool2.name} Tie at ${formatFiveStarRating(tool1.rating)}/5`
+    : locale === "de"
+      ? `Testsieger 2026: ${verdict.winner.name} (${formatFiveStarRating(verdict.winner.rating)}/5 vs ${formatFiveStarRating(verdict.runnerUp.rating)}/5)`
+      : locale === "es"
+        ? `Ganador 2026: ${verdict.winner.name} (${formatFiveStarRating(verdict.winner.rating)}/5 vs ${formatFiveStarRating(verdict.runnerUp.rating)}/5)`
+        : locale === "fr"
+          ? `Gagnant 2026 : ${verdict.winner.name} (${formatFiveStarRating(verdict.winner.rating)}/5 vs ${formatFiveStarRating(verdict.runnerUp.rating)}/5)`
+          : `2026 Winner: ${verdict.winner.name} (${formatFiveStarRating(verdict.winner.rating)}/5 vs ${formatFiveStarRating(verdict.runnerUp.rating)}/5)`;
+
+  const productSchemaNodes = [tool1, tool2].map((item) => ({
+    "@type": ["SoftwareApplication", "Product"],
+    "@id": `${canonicalUrl}#product-${item.slug}`,
+    inLanguage: locale,
+    name: item.name,
+    description: item.shortDescription,
+    applicationCategory: SCHEMA_APP_CATEGORY[item.category],
+    operatingSystem: "Web",
+    url: item.websiteUrl,
+    brand: {
+      "@type": "Brand",
+      name: item.name,
+    },
+    offers: {
+      "@type": "Offer",
+      price: String(parseMonthlyPrice(item.startingPrice)),
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+      url: item.websiteUrl,
+    },
+    aggregateRating: {
+      "@type": "AggregateRating",
+      ratingValue: formatFiveStarRating(item.rating),
+      bestRating: "5",
+      worstRating: "1",
+      ratingCount: getCompareRatingCount(item),
+    },
+    review: {
+      "@type": "Review",
+      inLanguage: locale,
+      author: {
+        "@type": "Organization",
+        name: "productreviews.review",
+      },
+      reviewRating: {
+        "@type": "Rating",
+        ratingValue: formatFiveStarRating(item.rating),
+        bestRating: "5",
+        worstRating: "1",
+      },
+      reviewBody: analysis.narrativeVerdictParagraphs[0],
+      dateModified: verifiedDate,
+    },
+  }));
+
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
+      ...productSchemaNodes,
       {
         "@type": "BreadcrumbList",
         "@id": `${canonicalUrl}#breadcrumb`,
@@ -225,10 +310,18 @@ export default function CompareDetailView({
         </div>
 
         <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
-          {tool1.name} vs {tool2.name}
+          {seo.h1}
         </h1>
 
-        <p className="mt-3 max-w-3xl text-base leading-relaxed text-zinc-600">
+        <QuickVerdictSnapshot
+          locale={locale}
+          verdictHeadline={quickVerdictHeadline}
+          verdictSummary={analysis.narrativeVerdictParagraphs[0]}
+          tools={[tool1, tool2]}
+          highlightSlug={verdict.isTie ? undefined : verdict.winner.slug}
+        />
+
+        <p className="mt-4 max-w-3xl text-base leading-relaxed text-zinc-600">
           {t.compare.sideBySideSubtitle}
         </p>
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, GitCompareArrows, Layers } from "lucide-react";
+import { ArrowRight, Award, FileText, GitCompareArrows, Layers, TrendingUp } from "lucide-react";
 import DirectoryGrid from "@/components/DirectoryGrid";
 import SearchHero from "@/components/SearchHero";
 import { getTranslations, localizeHref, type Locale } from "@/lib/i18n";
@@ -17,13 +17,419 @@ interface HomeViewProps {
 }
 
 const FEATURED_VS_SLUGS: ReadonlyArray<[string, string]> = [
-  ["chatgpt", "claude-ai"],
-  ["github-copilot", "cursor"],
-  ["midjourney", "runway-ml"],
-  ["jasper", "surfer-seo"],
-  ["synthesia", "elevenlabs"],
-  ["perplexity-ai", "notion-ai"],
+  ["microsoft-copilot", "perplexity-ai"],
+  ["langchain", "n8n"],
+  ["google-gemini", "notebooklm"],
+  ["chatgpt", "deepseek"],
+  ["bolt-new", "claude-code"],
+  ["make", "zapier"],
 ];
+
+interface TrendingLinkItem {
+  href: string;
+  anchorText: string;
+  badge: string;
+  kind: "compare" | "alternatives" | "review" | "best";
+}
+
+interface TrendingCopy {
+  eyebrow: string;
+  heading: string;
+  subtitle: string;
+  comparisonsLabel: string;
+  reviewsAltsLabel: string;
+  bestHubLabel: string;
+  items: TrendingLinkItem[];
+}
+
+const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
+  en: {
+    eyebrow: "Editorial Spotlight · 2026",
+    heading: "Trending 2026 Comparisons & Reviews",
+    subtitle:
+      "Direct access to our most-read 2026 AI head-to-head matchups, B2B SaaS reviews, and alternatives guides.",
+    comparisonsLabel: "Top Head-to-Head Comparisons",
+    reviewsAltsLabel: "High-Demand Reviews & Alternatives",
+    bestHubLabel: "Featured 2026 Ranking Hub",
+    items: [
+      {
+        href: "/compare/microsoft-copilot-vs-perplexity-ai",
+        anchorText: "Perplexity AI vs Microsoft Copilot (2026): Pricing & Accuracy",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/langchain-vs-n8n",
+        anchorText: "LangChain vs n8n (2026): AI Agent & Workflow Automation",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/google-gemini-vs-notebooklm",
+        anchorText: "Google Gemini vs NotebookLM (2026): Key Differences",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/notebooklm-vs-notion-ai",
+        anchorText: "Notion AI vs NotebookLM (2026): Research & Workspace",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/bolt-new-vs-claude-code",
+        anchorText: "Bolt.new vs Claude Code (2026): AI Coding Speed & Verdict",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/chatgpt-vs-deepseek",
+        anchorText: "Is DeepSeek Better Than ChatGPT? (2026 Benchmarks)",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/claude-ai-vs-perplexity-ai",
+        anchorText: "Claude vs Perplexity AI (2026): Writing & Research",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/claude-ai-vs-mistral-ai",
+        anchorText: "Mistral vs Claude (2026): Speed, Coding & API Pricing",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/hugging-face-vs-mistral-ai",
+        anchorText: "Hugging Face vs Mistral AI (2026): Models & API Verdict",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/make-vs-zapier",
+        anchorText: "Make.com vs Zapier (2026): Pricing & Automation Limits",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/alternatives/apollo-io",
+        anchorText: "7 Best Apollo.io Alternatives (2026): Free & Paid B2B Tools",
+        badge: "Alternatives",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/ahrefs-ai",
+        anchorText: "7 Best Ahrefs Alternatives (2026): Free & Affordable SEO",
+        badge: "Alternatives",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/clay-ai",
+        anchorText: "6 Best Clay.com Alternatives (2026) for Data Enrichment",
+        badge: "Alternatives",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/adobe-firefly",
+        anchorText: "7 Best Adobe Firefly Alternatives (2026): AI Image Tools",
+        badge: "Alternatives",
+        kind: "alternatives",
+      },
+      {
+        href: "/review/make",
+        anchorText: "Make.com Review (2026): Honest Pricing, Pros & Cons",
+        badge: "Review",
+        kind: "review",
+      },
+      {
+        href: "/review/framer-ai",
+        anchorText: "Framer AI Review (2026): Pricing & Website Builder Verdict",
+        badge: "Review",
+        kind: "review",
+      },
+      {
+        href: "/review/apollo-io",
+        anchorText: "Apollo.io Review (2026): B2B Database Accuracy & Pricing",
+        badge: "Review",
+        kind: "review",
+      },
+      {
+        href: "/best/productivity",
+        anchorText: "10 Best AI Productivity Tools for Work (2026 Ranked & Compared)",
+        badge: "2026 Ranking",
+        kind: "best",
+      },
+    ],
+  },
+  de: {
+    eyebrow: "Redaktions-Highlights · 2026",
+    heading: "Beliebte KI-Vergleiche & Tests 2026",
+    subtitle:
+      "Direkter Zugriff auf unsere meistgesuchten KI-Vergleiche, B2B-Alternativen und unabhängigen Testberichte 2026.",
+    comparisonsLabel: "Top Direktvergleiche 2026",
+    reviewsAltsLabel: "Gefragte Tests & Alternativen",
+    bestHubLabel: "Top-Ranking 2026",
+    items: [
+      {
+        href: "/compare/deepseek-vs-github-copilot",
+        anchorText: "DeepSeek vs GitHub Copilot (2026): Coding-Qualität & Preise",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
+        href: "/compare/make-vs-zapier",
+        anchorText: "Make.com vs Zapier (2026): Preise & Automatisierung",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
+        href: "/compare/langchain-vs-n8n",
+        anchorText: "LangChain vs n8n (2026): KI-Agenten & Workflows",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
+        href: "/compare/chatgpt-vs-deepseek",
+        anchorText: "Ist DeepSeek besser als ChatGPT? (2026 Test-Fazit)",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
+        href: "/compare/microsoft-copilot-vs-perplexity-ai",
+        anchorText: "Perplexity AI vs Microsoft Copilot (2026): Preise & Fazit",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
+        href: "/compare/google-gemini-vs-notebooklm",
+        anchorText: "Google Gemini vs NotebookLM (2026): Unterschiede im Test",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
+        href: "/alternatives/apollo-io",
+        anchorText: "7 Beste Apollo.io Alternativen (2026): Top Apollo Alternative",
+        badge: "Alternativen",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/ahrefs-ai",
+        anchorText: "7 Beste Ahrefs Alternativen (2026): Günstige SEO-Tools",
+        badge: "Alternativen",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/claude-ai",
+        anchorText: "Beste Alternative zu Claude AI (2026): KI-Modelle im Test",
+        badge: "Alternativen",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/clay-ai",
+        anchorText: "6 Beste Clay.com Alternativen (2026) für B2B-Leads",
+        badge: "Alternativen",
+        kind: "alternatives",
+      },
+      {
+        href: "/review/make",
+        anchorText: "Make.com Test (2026): Preise, Vor- & Nachteile",
+        badge: "Testbericht",
+        kind: "review",
+      },
+      {
+        href: "/review/framer-ai",
+        anchorText: "Framer AI Test (2026): Website-Builder & Preise",
+        badge: "Testbericht",
+        kind: "review",
+      },
+      {
+        href: "/review/apollo-io",
+        anchorText: "Apollo.io Test (2026): B2B-Datenqualität & Tarife",
+        badge: "Testbericht",
+        kind: "review",
+      },
+      {
+        href: "/best/productivity",
+        anchorText: "10 Beste KI-Produktivitätstools für die Arbeit (2026 Ranking)",
+        badge: "Ranking 2026",
+        kind: "best",
+      },
+    ],
+  },
+  es: {
+    eyebrow: "Destacados Editoriales · 2026",
+    heading: "Comparativas y Reseñas Tendencia 2026",
+    subtitle:
+      "Acceso directo a nuestras comparativas de IA más buscadas, reseñas B2B y guías de alternativas en 2026.",
+    comparisonsLabel: "Comparativas Destacadas 2026",
+    reviewsAltsLabel: "Reseñas y Alternativas Populares",
+    bestHubLabel: "Ranking Destacado 2026",
+    items: [
+      {
+        href: "/compare/langchain-vs-n8n",
+        anchorText: "LangChain vs n8n (2026): Agentes IA y Automatización",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
+        href: "/compare/make-vs-zapier",
+        anchorText: "Make.com vs Zapier (2026): Precios y Límites",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
+        href: "/compare/microsoft-copilot-vs-perplexity-ai",
+        anchorText: "Perplexity AI vs Microsoft Copilot (2026): Precisión",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
+        href: "/compare/chatgpt-vs-deepseek",
+        anchorText: "¿Es DeepSeek mejor que ChatGPT? (Comparativa 2026)",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
+        href: "/compare/google-gemini-vs-notebooklm",
+        anchorText: "Google Gemini vs NotebookLM (2026): Diferencias Clave",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
+        href: "/compare/bolt-new-vs-claude-code",
+        anchorText: "Bolt.new vs Claude Code (2026): Código IA y Precios",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
+        href: "/alternatives/apollo-io",
+        anchorText: "7 Mejores Alternativas a Apollo.io (2026): Leads B2B",
+        badge: "Alternativas",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/ahrefs-ai",
+        anchorText: "7 Mejores Alternativas a Ahrefs (2026): SEO Gratis y Pro",
+        badge: "Alternativas",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/claude-ai",
+        anchorText: "Mejores Alternativas a Claude AI (2026): Modelos IA",
+        badge: "Alternativas",
+        kind: "alternatives",
+      },
+      {
+        href: "/review/make",
+        anchorText: "Reseña de Make.com (2026): Precios, Pros y Contras",
+        badge: "Reseña",
+        kind: "review",
+      },
+      {
+        href: "/review/framer-ai",
+        anchorText: "Reseña de Framer AI (2026): Constructor Web IA",
+        badge: "Reseña",
+        kind: "review",
+      },
+      {
+        href: "/review/apollo-io",
+        anchorText: "Reseña de Apollo.io (2026): Base de Datos B2B y Precios",
+        badge: "Reseña",
+        kind: "review",
+      },
+      {
+        href: "/best/productivity",
+        anchorText: "10 Mejores Herramientas IA de Productividad para el Trabajo (2026)",
+        badge: "Ranking 2026",
+        kind: "best",
+      },
+    ],
+  },
+  fr: {
+    eyebrow: "Sélection Éditoriale · 2026",
+    heading: "Comparatifs et Tests Tendances 2026",
+    subtitle:
+      "Accès direct à nos comparatifs IA les plus consultés, tests SaaS B2B et guides d'alternatives 2026.",
+    comparisonsLabel: "Comparatifs Phares 2026",
+    reviewsAltsLabel: "Tests et Alternatives Populaires",
+    bestHubLabel: "Classement Phare 2026",
+    items: [
+      {
+        href: "/compare/microsoft-copilot-vs-perplexity-ai",
+        anchorText: "Perplexity AI vs Microsoft Copilot (2026) : Prix et Précision",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
+        href: "/compare/langchain-vs-n8n",
+        anchorText: "LangChain vs n8n (2026) : Agents IA et Automatisation",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
+        href: "/compare/make-vs-zapier",
+        anchorText: "Make.com vs Zapier (2026) : Tarifs et Limites",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
+        href: "/compare/chatgpt-vs-deepseek",
+        anchorText: "DeepSeek vs ChatGPT (2026) : Benchmarks et Verdict",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
+        href: "/compare/google-gemini-vs-notebooklm",
+        anchorText: "Google Gemini vs NotebookLM (2026) : Différences Clés",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
+        href: "/compare/claude-ai-vs-mistral-ai",
+        anchorText: "Mistral vs Claude (2026) : Vitesse, Code et API",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
+        href: "/alternatives/apollo-io",
+        anchorText: "7 Meilleures Alternatives à Apollo.io (2026) : Leads B2B",
+        badge: "Alternatives",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/ahrefs-ai",
+        anchorText: "7 Meilleures Alternatives à Ahrefs (2026) : Outils SEO",
+        badge: "Alternatives",
+        kind: "alternatives",
+      },
+      {
+        href: "/review/make",
+        anchorText: "Avis Make.com (2026) : Tarifs, Avantages et Limites",
+        badge: "Test",
+        kind: "review",
+      },
+      {
+        href: "/review/framer-ai",
+        anchorText: "Avis Framer AI (2026) : Créateur de Site IA et Prix",
+        badge: "Test",
+        kind: "review",
+      },
+      {
+        href: "/review/apollo-io",
+        anchorText: "Avis Apollo.io (2026) : Base B2B et Tarification",
+        badge: "Test",
+        kind: "review",
+      },
+      {
+        href: "/best/productivity",
+        anchorText: "10 Meilleurs Outils IA de Productivité au Travail (2026)",
+        badge: "Classement 2026",
+        kind: "best",
+      },
+    ],
+  },
+};
 
 function resolveFeaturedComparisons(allPairs: ComparisonPair[]): ComparisonPair[] {
   const featured: ComparisonPair[] = [];
@@ -58,6 +464,12 @@ export default function HomeView({ locale }: HomeViewProps) {
   const categories = getAllCategories();
   const allComparisons = getAllComparisonPairs();
   const featuredComparisons = resolveFeaturedComparisons(allComparisons);
+  const trending = TRENDING_2026_CONTENT[locale];
+  const trendingComparisons = trending.items.filter((i) => i.kind === "compare");
+  const trendingReviewsAlts = trending.items.filter(
+    (i) => i.kind === "review" || i.kind === "alternatives"
+  );
+  const trendingBestHub = trending.items.find((i) => i.kind === "best");
 
   return (
     <>
@@ -67,6 +479,100 @@ export default function HomeView({ locale }: HomeViewProps) {
         comparisonCount={allComparisons.length}
         locale={locale}
       />
+
+      {/* Trending 2026 Comparisons & Reviews Internal Link Push */}
+      <section
+        aria-labelledby="trending-2026-heading"
+        className="border-b border-zinc-200 bg-white"
+      >
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="inline-flex items-center gap-1.5 font-mono text-xs uppercase tracking-widest text-blue-700">
+                <TrendingUp aria-hidden="true" className="h-3.5 w-3.5" />
+                {trending.eyebrow}
+              </p>
+              <h2
+                id="trending-2026-heading"
+                className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950 sm:text-3xl"
+              >
+                {trending.heading}
+              </h2>
+              <p className="mt-1.5 max-w-3xl text-sm text-zinc-600">
+                {trending.subtitle}
+              </p>
+            </div>
+            {trendingBestHub && (
+              <Link
+                href={localizeHref(locale, trendingBestHub.href)}
+                className="inline-flex shrink-0 items-center gap-2 border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs font-semibold text-emerald-900 transition-colors hover:border-emerald-700 hover:bg-emerald-100"
+              >
+                <Award aria-hidden="true" className="h-4 w-4 text-emerald-700" />
+                <span>{trendingBestHub.anchorText}</span>
+                <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </Link>
+            )}
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            {/* High-Impression Comparisons */}
+            <div className="lg:col-span-7">
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+                {trending.comparisonsLabel}
+              </h3>
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {trendingComparisons.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={localizeHref(locale, item.href)}
+                    className="group flex items-center justify-between gap-3 border border-zinc-200 bg-[#FAF9F6] px-3.5 py-3 text-xs font-medium text-zinc-900 transition-colors hover:border-blue-700 hover:bg-white hover:text-blue-700"
+                  >
+                    <span className="leading-snug">{item.anchorText}</span>
+                    <GitCompareArrows
+                      aria-hidden="true"
+                      className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-colors group-hover:text-blue-700"
+                    />
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* High-Demand Reviews & B2B SaaS Alternatives */}
+            <div className="lg:col-span-5">
+              <h3 className="font-mono text-[11px] font-semibold uppercase tracking-widest text-zinc-500">
+                {trending.reviewsAltsLabel}
+              </h3>
+              <div className="mt-3 space-y-2.5">
+                {trendingReviewsAlts.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={localizeHref(locale, item.href)}
+                    className="group flex items-center justify-between gap-3 border border-zinc-200 bg-[#FAF9F6] px-3.5 py-3 text-xs font-medium text-zinc-900 transition-colors hover:border-blue-700 hover:bg-white hover:text-blue-700"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span className="shrink-0 rounded border border-zinc-200 bg-white px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-zinc-600">
+                        {item.badge}
+                      </span>
+                      <span className="leading-snug">{item.anchorText}</span>
+                    </div>
+                    {item.kind === "review" ? (
+                      <FileText
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-colors group-hover:text-blue-700"
+                      />
+                    ) : (
+                      <Layers
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-colors group-hover:text-blue-700"
+                      />
+                    )}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <DirectoryGrid tools={tools} locale={locale} />
 

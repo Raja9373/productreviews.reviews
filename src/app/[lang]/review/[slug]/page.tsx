@@ -8,6 +8,7 @@ import {
   SECONDARY_LOCALES,
   SITE_URL,
 } from "@/lib/i18n";
+import { getReviewSeo } from "@/lib/seoOverrides";
 import { getAllTools, getToolBySlug } from "@/lib/tools";
 
 interface LocalizedReviewPageProps {
@@ -39,25 +40,24 @@ export async function generateMetadata({
 
   const t = getTranslations(lang);
   const basePath = `/review/${tool.slug}`;
-  const title = `${tool.name} ${t.review.reviewSuffix} (2026) · ${tool.startingPrice}`;
-  const description = `${tool.name} ${t.review.reviewSuffix} (${t.categories[tool.category]} · ${tool.rating.toFixed(1)}/10 · ${tool.pricingModel} ${t.review.startsAtLabel} ${tool.startingPrice}) — ${t.review.handsOnHeading}: ${tool.shortDescription}`;
+  const seo = getReviewSeo(tool, lang);
 
   return {
-    title,
-    description,
+    title: { absolute: seo.title },
+    description: seo.description,
     alternates: getHreflangAlternates(basePath, lang),
     openGraph: {
       type: "article",
       locale: t.ogLocale,
       url: `${SITE_URL}/${lang}${basePath}`,
       siteName: "productreviews.review",
-      title: `${title} | productreviews.review`,
-      description,
+      title: seo.title,
+      description: seo.description,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | productreviews.review`,
-      description,
+      title: seo.title,
+      description: seo.description,
     },
   };
 }

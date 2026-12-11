@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BestCategoryView from "@/components/views/BestCategoryView";
 import {
-  getBestCategoryLabel,
-  getBestCategoryTitle,
   getHreflangAlternates,
   getTranslations,
   isSecondaryLocale,
   SECONDARY_LOCALES,
   SITE_URL,
 } from "@/lib/i18n";
+import { getBestCategorySeo } from "@/lib/seoOverrides";
 import { BEST_CATEGORY_SLUGS, getBestCategoryData } from "@/lib/tools";
 
 interface LocalizedBestCategoryPageProps {
@@ -39,31 +38,25 @@ export async function generateMetadata({
   }
 
   const t = getTranslations(lang);
-  const title = getBestCategoryTitle(resolved.slug, lang);
-  const label = getBestCategoryLabel(resolved.slug, lang);
-  const topThree = resolved.tools
-    .slice(0, 3)
-    .map((tool) => tool.name)
-    .join(", ");
-  const description = `${title} — ${resolved.tools.length} ${label}: ${topThree}. ${t.best.subtitlePrefix} ${resolved.tools.length} ${t.best.subtitleSuffix}`;
+  const seo = getBestCategorySeo(resolved.slug, resolved.tools, lang);
   const basePath = `/best/${resolved.slug}`;
 
   return {
-    title,
-    description,
+    title: { absolute: seo.title },
+    description: seo.description,
     alternates: getHreflangAlternates(basePath, lang),
     openGraph: {
       type: "article",
       locale: t.ogLocale,
       url: `${SITE_URL}/${lang}${basePath}`,
       siteName: "productreviews.review",
-      title: `${title} | productreviews.review`,
-      description,
+      title: seo.title,
+      description: seo.description,
     },
     twitter: {
       card: "summary_large_image",
-      title: `${title} | productreviews.review`,
-      description,
+      title: seo.title,
+      description: seo.description,
     },
   };
 }
