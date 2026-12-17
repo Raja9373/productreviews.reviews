@@ -28,9 +28,9 @@ import {
 } from "@/lib/i18n";
 import { getCompareSeo } from "@/lib/seoOverrides";
 import {
-  getAllComparisonPairs,
   getCategorySlug,
   getLatestVerifiedDate,
+  getRelatedComparisonsForPair,
   type Tool,
   type ToolCategory,
 } from "@/lib/tools";
@@ -205,45 +205,7 @@ export default function CompareDetailView({
     ],
   };
 
-  const allPairs = getAllComparisonPairs();
-  const seenRelated = new Set<string>([canonicalSlug]);
-  const relatedComparisons: typeof allPairs = [];
-
-  for (const pair of allPairs) {
-    if (relatedComparisons.length >= 6) break;
-    if (
-      !seenRelated.has(pair.slug) &&
-      (pair.toolA.slug === tool1.slug ||
-        pair.toolB.slug === tool1.slug ||
-        pair.toolA.slug === tool2.slug ||
-        pair.toolB.slug === tool2.slug)
-    ) {
-      seenRelated.add(pair.slug);
-      relatedComparisons.push(pair);
-    }
-  }
-
-  for (const pair of allPairs) {
-    if (relatedComparisons.length >= 6) break;
-    if (
-      !seenRelated.has(pair.slug) &&
-      (pair.toolA.category === tool1.category ||
-        pair.toolB.category === tool1.category ||
-        pair.toolA.category === tool2.category ||
-        pair.toolB.category === tool2.category)
-    ) {
-      seenRelated.add(pair.slug);
-      relatedComparisons.push(pair);
-    }
-  }
-
-  for (const pair of allPairs) {
-    if (relatedComparisons.length >= 6) break;
-    if (!seenRelated.has(pair.slug)) {
-      seenRelated.add(pair.slug);
-      relatedComparisons.push(pair);
-    }
-  }
+  const relatedComparisons = getRelatedComparisonsForPair(tool1, tool2, 6);
 
   const uniqueCategoryLinks = Array.from(
     new Map(
@@ -756,16 +718,21 @@ export default function CompareDetailView({
         </div>
       </section>
 
-      {/* CLS-Safe In-Content AdSense Placeholder */}
+      {/* Clean AdSense Container */}
       <div className="my-10">
         <aside
           aria-label="Advertisement"
           data-ad-slot="compare-in-article"
-          className="flex min-h-[90px] w-full items-center justify-center border border-dashed border-zinc-200 bg-white/80 px-4 text-center"
+          className="flex min-h-[50px] w-full items-center justify-center bg-transparent px-4 text-center"
         >
-          <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-            {t.home.advertisement}
-          </span>
+          <ins
+            className="adsbygoogle"
+            style={{ display: "block" }}
+            data-ad-client="ca-pub-9048615701580913"
+            data-ad-slot="compare-in-article"
+            data-format="auto"
+            data-full-width-responsive="true"
+          />
         </aside>
       </div>
 

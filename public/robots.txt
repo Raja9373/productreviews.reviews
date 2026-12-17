@@ -1,6 +1,11 @@
+User-agent: Googlebot
+Allow: /
+Disallow: /go/
+Disallow: /api/
+
 User-agent: *
 Allow: /
 Disallow: /go/
 Disallow: /api/
 
-Sitemap: https://productreviews.review/sitemap.xml
+Sitemap: https://productreviews.review/sitemap-index.xml

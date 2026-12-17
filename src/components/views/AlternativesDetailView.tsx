@@ -612,17 +612,22 @@ export default function AlternativesDetailView({
                   </div>
                 </article>
 
-                {/* CLS-Safe In-Content AdSense Slot Placed Cleanly After #2 Alternative Card */}
+                {/* Clean AdSense Container Placed After #2 Alternative Card */}
                 {index === 1 && (
                   <div className="py-2">
                     <aside
                       aria-label="Advertisement"
                       data-ad-slot="alternatives-in-list"
-                      className="flex min-h-[90px] w-full items-center justify-center border border-dashed border-zinc-200 bg-white/80 px-4 text-center"
+                      className="flex min-h-[50px] w-full items-center justify-center bg-transparent px-4 text-center"
                     >
-                      <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-                        {t.home.advertisement}
-                      </span>
+                      <ins
+                        className="adsbygoogle"
+                        style={{ display: "block" }}
+                        data-ad-client="ca-pub-9048615701580913"
+                        data-ad-slot="alternatives-in-list"
+                        data-format="auto"
+                        data-full-width-responsive="true"
+                      />
                     </aside>
                   </div>
                 )}

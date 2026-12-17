@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, ChevronRight, Layers, Star } from "lucide-react";
-import { getTranslations, localizeHref, type Locale } from "@/lib/i18n";
+import { getTranslations, localizeHref, SITE_URL, type Locale } from "@/lib/i18n";
 import {
   getAllCategories,
+  getAllTools,
   getAlternativesForTool,
   getToolsByCategory,
 } from "@/lib/tools";
@@ -14,9 +15,59 @@ interface AlternativesHubViewProps {
 export default function AlternativesHubView({ locale }: AlternativesHubViewProps) {
   const t = getTranslations(locale);
   const categories = getAllCategories();
+  const allTools = getAllTools();
+  const canonicalUrl = `${SITE_URL}${localizeHref(locale, "/alternatives")}`;
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonicalUrl}#collection`,
+        inLanguage: locale,
+        name: t.alternatives.hubTitle,
+        description: t.alternatives.hubSubtitle,
+        url: canonicalUrl,
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${canonicalUrl}#itemlist`,
+        name: t.alternatives.hubTitle,
+        numberOfItems: allTools.length,
+        itemListElement: allTools.map((tool, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: `${t.alternatives.alternativesToPrefix} ${tool.name}`,
+          url: `${SITE_URL}${localizeHref(locale, `/alternatives/${tool.slug}`)}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: t.nav.home,
+            item: `${SITE_URL}${localizeHref(locale, "/")}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: t.nav.alternatives,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center gap-1.5 text-xs text-zinc-500">
@@ -50,16 +101,21 @@ export default function AlternativesHubView({ locale }: AlternativesHubViewProps
         </p>
       </header>
 
-      {/* CLS-Safe AdSense Placeholder */}
+      {/* Clean AdSense Container */}
       <div className="my-8">
         <aside
           aria-label="Advertisement"
           data-ad-slot="alternatives-hub-horizontal"
-          className="flex min-h-[90px] w-full items-center justify-center border border-dashed border-zinc-200 bg-white/80 px-4 text-center"
+          className="flex min-h-[50px] w-full items-center justify-center bg-transparent px-4 text-center"
         >
-          <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-            {t.home.advertisement}
-          </span>
+          <ins
+            className="adsbygoogle"
+            style={{ display: "block" }}
+            data-ad-client="ca-pub-9048615701580913"
+            data-ad-slot="alternatives-hub-horizontal"
+            data-format="auto"
+            data-full-width-responsive="true"
+          />
         </aside>
       </div>
 

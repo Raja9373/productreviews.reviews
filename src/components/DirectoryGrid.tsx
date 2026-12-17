@@ -22,6 +22,8 @@ const FILTER_TABS: ReadonlyArray<"All Tools" | ToolCategory> = [
   "Marketing",
 ];
 
+const INITIAL_LIMIT = 15;
+
 export default function DirectoryGrid({ tools, locale = "en" }: DirectoryGridProps) {
   const t = getTranslations(locale);
   const [selectedCategory, setSelectedCategory] = useState<"All Tools" | ToolCategory>(
@@ -38,9 +40,18 @@ export default function DirectoryGrid({ tools, locale = "en" }: DirectoryGridPro
   }, [tools]);
 
   const filteredTools = useMemo(() => {
-    if (selectedCategory === "All Tools") return tools;
-    return tools.filter((tool) => tool.category === selectedCategory);
+    const list =
+      selectedCategory === "All Tools"
+        ? tools
+        : tools.filter((tool) => tool.category === selectedCategory);
+    return list;
   }, [tools, selectedCategory]);
+
+  const displayedTools = useMemo(() => {
+    return filteredTools.slice(0, INITIAL_LIMIT);
+  }, [filteredTools]);
+
+  const hasMore = filteredTools.length > INITIAL_LIMIT;
 
   return (
     <section
@@ -63,8 +74,9 @@ export default function DirectoryGrid({ tools, locale = "en" }: DirectoryGridPro
         <p className="text-sm text-zinc-600">
           {t.directory.showingPrefix}{" "}
           <span className="font-mono font-semibold tabular-nums text-zinc-950">
-            {filteredTools.length}
+            {displayedTools.length}
           </span>{" "}
+          of {filteredTools.length}{" "}
           {filteredTools.length === 1
             ? t.directory.toolWordSingular
             : t.directory.toolWordPlural}
@@ -109,9 +121,9 @@ export default function DirectoryGrid({ tools, locale = "en" }: DirectoryGridPro
         })}
       </div>
 
-      {/* Responsive 3-Column Tool Directory Grid */}
+      {/* Responsive Tool Directory Grid */}
       <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {filteredTools.map((tool) => (
+        {displayedTools.map((tool) => (
           <article
             key={tool.id}
             className="flex flex-col justify-between border border-zinc-200 bg-white p-6 transition-colors hover:border-zinc-300"
@@ -186,6 +198,19 @@ export default function DirectoryGrid({ tools, locale = "en" }: DirectoryGridPro
           </article>
         ))}
       </div>
+
+      {/* View All 100 Tools Button */}
+      {hasMore && (
+        <div className="mt-12 text-center">
+          <Link
+            href="/tools"
+            className="inline-flex items-center gap-2 border border-zinc-300 bg-white px-6 py-3 text-sm font-semibold text-zinc-900 transition-colors hover:border-blue-700 hover:bg-blue-700 hover:text-white"
+          >
+            <span>View All 100 Tools Catalog</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
     </section>
   );
 }

@@ -94,34 +94,44 @@ export default function RootLayout({
         <LanguageSuggestionBanner />
         <Navbar />
 
-        {/* Reserved Top AdSense Leaderboard Slot (fixed height prevents CLS) */}
+        {/* Clean AdSense Container (zero dummy label text to maintain high UX compliance) */}
         <div className="border-b border-zinc-200/70 bg-white/70">
-          <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
             <aside
               aria-label="Advertisement"
               data-ad-slot="header-leaderboard"
-              className="flex min-h-[90px] w-full flex-col items-center justify-center border border-dashed border-zinc-200 bg-zinc-50/70 px-4 text-center"
+              className="flex min-h-[50px] w-full items-center justify-center bg-transparent px-4 text-center"
             >
-              <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-                Advertisement · 728×90 / Responsive Leaderboard
-              </span>
+              <ins
+                className="adsbygoogle"
+                style={{ display: "block" }}
+                data-ad-client="ca-pub-9048615701580913"
+                data-ad-slot="header-leaderboard"
+                data-format="auto"
+                data-full-width-responsive="true"
+              />
             </aside>
           </div>
         </div>
 
         <main className="flex-1">{children}</main>
 
-        {/* Reserved Pre-Footer AdSense Slot (fixed height prevents CLS) */}
+        {/* Clean Pre-Footer AdSense Container */}
         <div className="border-t border-zinc-200/70 bg-white/60">
-          <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 py-2 sm:px-6 lg:px-8">
             <aside
               aria-label="Advertisement"
               data-ad-slot="footer-leaderboard"
-              className="flex min-h-[90px] w-full flex-col items-center justify-center border border-dashed border-zinc-200 bg-zinc-50/70 px-4 text-center"
+              className="flex min-h-[50px] w-full items-center justify-center bg-transparent px-4 text-center"
             >
-              <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-                Advertisement · Responsive Display Unit
-              </span>
+              <ins
+                className="adsbygoogle"
+                style={{ display: "block" }}
+                data-ad-client="ca-pub-9048615701580913"
+                data-ad-slot="footer-leaderboard"
+                data-format="auto"
+                data-full-width-responsive="true"
+              />
             </aside>
           </div>
         </div>

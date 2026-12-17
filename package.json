@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "next build",
+    "build": "node scripts/generate-sitemaps.mjs && next build",
+    "sitemaps": "node scripts/generate-sitemaps.mjs",
     "start": "next start -H 0.0.0.0 -p 3000",
     "lint": "tsc --noEmit"
   },

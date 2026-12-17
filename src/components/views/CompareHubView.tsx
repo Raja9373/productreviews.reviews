@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, ChevronRight, GitCompareArrows } from "lucide-react";
 import CompareSelector from "@/components/CompareSelector";
-import { getTranslations, localizeHref, type Locale } from "@/lib/i18n";
+import { getTranslations, localizeHref, SITE_URL, type Locale } from "@/lib/i18n";
 import {
   getAllCategories,
   getAllComparisonPairs,
@@ -18,6 +18,51 @@ export default function CompareHubView({ locale }: CompareHubViewProps) {
   const tools = getAllTools();
   const categories = getAllCategories();
   const allPairs = getAllComparisonPairs();
+  const canonicalUrl = `${SITE_URL}${localizeHref(locale, "/compare")}`;
+
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonicalUrl}#collection`,
+        inLanguage: locale,
+        name: t.compare.hubTitle,
+        description: t.compare.hubSubtitle,
+        url: canonicalUrl,
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${canonicalUrl}#itemlist`,
+        name: t.compare.hubTitle,
+        numberOfItems: allPairs.length,
+        itemListElement: allPairs.slice(0, 50).map((pair, idx) => ({
+          "@type": "ListItem",
+          position: idx + 1,
+          name: `${pair.toolA.name} vs ${pair.toolB.name}`,
+          url: `${SITE_URL}${localizeHref(locale, `/compare/${pair.slug}`)}`,
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: t.nav.home,
+            item: `${SITE_URL}${localizeHref(locale, "/")}`,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: t.nav.compare,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
+  };
 
   const groupedByCategory = categories
     .map((category) => ({
@@ -37,6 +82,10 @@ export default function CompareHubView({ locale }: CompareHubViewProps) {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center gap-1.5 text-xs text-zinc-500">
@@ -75,18 +124,38 @@ export default function CompareHubView({ locale }: CompareHubViewProps) {
         <div className="mt-8">
           <CompareSelector tools={tools} locale={locale} />
         </div>
+
+        <div className="mt-6 flex flex-wrap items-center gap-3 text-xs font-medium">
+          <Link
+            href="/tools"
+            className="border border-zinc-200 bg-white px-3.5 py-2 text-zinc-800 transition-colors hover:border-blue-700 hover:text-blue-700"
+          >
+            {t.review.browseAllToolsCta}
+          </Link>
+          <Link
+            href={localizeHref(locale, "/alternatives")}
+            className="border border-zinc-200 bg-white px-3.5 py-2 text-zinc-800 transition-colors hover:border-blue-700 hover:text-blue-700"
+          >
+            {t.home.allAlternativesGuides}
+          </Link>
+        </div>
       </section>
 
-      {/* CLS-Safe AdSense Placeholder */}
+      {/* Clean AdSense Container */}
       <div className="my-6">
         <aside
           aria-label="Advertisement"
           data-ad-slot="compare-hub-horizontal"
-          className="flex min-h-[90px] w-full items-center justify-center border border-dashed border-zinc-200 bg-white/80 px-4 text-center"
+          className="flex min-h-[50px] w-full items-center justify-center bg-transparent px-4 text-center"
         >
-          <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-            {t.home.advertisement}
-          </span>
+          <ins
+            className="adsbygoogle"
+            style={{ display: "block" }}
+            data-ad-client="ca-pub-9048615701580913"
+            data-ad-slot="compare-hub-horizontal"
+            data-format="auto"
+            data-full-width-responsive="true"
+          />
         </aside>
       </div>
 

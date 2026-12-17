@@ -422,18 +422,56 @@ export function getComparisonBySlug(comparisonSlug: string): ComparisonPair | un
   };
 }
 
+export const HIGH_RPM_HUB_SLUGS = new Set<string>([
+  "apollo-io",
+  "clay-ai",
+  "make",
+  "zapier",
+  "n8n",
+  "ahrefs-ai",
+  "semrush-ai",
+  "hubspot-ai",
+  "intercom-fin",
+  "cursor",
+  "claude-code",
+  "bolt-new",
+  "perplexity-ai",
+]);
+
+function getPairPriorityScore(pair: ComparisonPair): number {
+  const highRpmCount =
+    (HIGH_RPM_HUB_SLUGS.has(pair.toolA.slug) ? 1 : 0) +
+    (HIGH_RPM_HUB_SLUGS.has(pair.toolB.slug) ? 1 : 0);
+  return highRpmCount * 100 + pair.toolA.rating + pair.toolB.rating;
+}
+
+/**
+ * Return the strongest canonical head-to-head comparison for a given tool slug.
+ */
+export function getPrimaryComparisonForTool(
+  toolSlug: string
+): ComparisonPair | undefined {
+  const normalized = toolSlug.trim().toLowerCase();
+  const candidates = getAllComparisonPairs()
+    .filter(
+      (pair) => pair.toolA.slug === normalized || pair.toolB.slug === normalized
+    )
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
+  return candidates[0];
+}
+
 /**
  * Return curated + same-category popular comparisons involving a specific tool
- * (plus top global matchups if slots remain) for internal link hubs.
+ * (prioritizing high-RPM B2B SaaS hubs, then top global matchups) for internal link hubs.
  */
 export function getPopularComparisonsForTool(
   toolSlug: string,
   limit = 9
 ): ComparisonPair[] {
   const allPairs = getAllComparisonPairs();
-  const directPairs = allPairs.filter(
-    (pair) => pair.toolA.slug === toolSlug || pair.toolB.slug === toolSlug
-  );
+  const directPairs = allPairs
+    .filter((pair) => pair.toolA.slug === toolSlug || pair.toolB.slug === toolSlug)
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
 
   const current = getToolBySlug(toolSlug);
   if (!current) return directPairs.slice(0, limit);
@@ -442,7 +480,7 @@ export function getPopularComparisonsForTool(
     getToolsByCategory(current.category).map((item) => item.slug)
   );
 
-  // Prioritize direct matchups first, then same-category popular pairs, then global pairs
+  // Prioritize direct matchups first, then same-category high-RPM pairs, then high-RPM global pairs
   const seen = new Set<string>();
   const ordered: ComparisonPair[] = [];
 
@@ -454,31 +492,98 @@ export function getPopularComparisonsForTool(
     }
   }
 
-  for (const pair of allPairs) {
+  const sameCategoryPairs = allPairs
+    .filter(
+      (pair) =>
+        !seen.has(pair.slug) &&
+        (sameCategorySlugSet.has(pair.toolA.slug) ||
+          sameCategorySlugSet.has(pair.toolB.slug))
+    )
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
+
+  for (const pair of sameCategoryPairs) {
     if (ordered.length >= limit) break;
-    if (
-      !seen.has(pair.slug) &&
-      (sameCategorySlugSet.has(pair.toolA.slug) ||
-        sameCategorySlugSet.has(pair.toolB.slug))
-    ) {
-      seen.add(pair.slug);
-      ordered.push(pair);
-    }
+    seen.add(pair.slug);
+    ordered.push(pair);
   }
 
-  for (const pair of allPairs) {
+  const globalHighRpmPairs = allPairs
+    .filter((pair) => !seen.has(pair.slug))
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
+
+  for (const pair of globalHighRpmPairs) {
     if (ordered.length >= limit) break;
-    if (!seen.has(pair.slug)) {
-      seen.add(pair.slug);
-      ordered.push(pair);
-    }
+    seen.add(pair.slug);
+    ordered.push(pair);
   }
 
   return ordered;
 }
 
 /**
- * Return top head-to-head comparison pairs among the ranked tools on a category page.
+ * Return related head-to-head comparisons for a comparison detail page,
+ * prioritizing shared tools, same-category matchups, and high-RPM B2B SaaS hubs.
+ */
+export function getRelatedComparisonsForPair(
+  tool1: Tool,
+  tool2: Tool,
+  limit = 6
+): ComparisonPair[] {
+  const canonicalSlug = getComparisonSlug(tool1.slug, tool2.slug);
+  const allPairs = getAllComparisonPairs();
+  const seen = new Set<string>([canonicalSlug]);
+  const ordered: ComparisonPair[] = [];
+
+  const direct = allPairs
+    .filter(
+      (pair) =>
+        !seen.has(pair.slug) &&
+        (pair.toolA.slug === tool1.slug ||
+          pair.toolB.slug === tool1.slug ||
+          pair.toolA.slug === tool2.slug ||
+          pair.toolB.slug === tool2.slug)
+    )
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
+
+  for (const pair of direct) {
+    if (ordered.length >= limit) break;
+    seen.add(pair.slug);
+    ordered.push(pair);
+  }
+
+  const sameCategory = allPairs
+    .filter(
+      (pair) =>
+        !seen.has(pair.slug) &&
+        (pair.toolA.category === tool1.category ||
+          pair.toolB.category === tool1.category ||
+          pair.toolA.category === tool2.category ||
+          pair.toolB.category === tool2.category)
+    )
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
+
+  for (const pair of sameCategory) {
+    if (ordered.length >= limit) break;
+    seen.add(pair.slug);
+    ordered.push(pair);
+  }
+
+  const highRpmFallback = allPairs
+    .filter((pair) => !seen.has(pair.slug))
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
+
+  for (const pair of highRpmFallback) {
+    if (ordered.length >= limit) break;
+    seen.add(pair.slug);
+    ordered.push(pair);
+  }
+
+  return ordered;
+}
+
+/**
+ * Return top head-to-head comparison pairs among the ranked tools on a category page,
+ * boosting high-RPM B2B SaaS hubs while keeping intra-category relevance.
  */
 export function getPopularComparisonsForCategory(
   categoryTools: Tool[],
@@ -489,13 +594,9 @@ export function getPopularComparisonsForCategory(
   const seen = new Set<string>();
   const ordered: ComparisonPair[] = [];
 
-  // First prioritize matchups where BOTH tools belong to the ranked set, sorted by combined rating
   const intraCategory = allPairs
     .filter((pair) => slugSet.has(pair.toolA.slug) && slugSet.has(pair.toolB.slug))
-    .sort(
-      (a, b) =>
-        b.toolA.rating + b.toolB.rating - (a.toolA.rating + a.toolB.rating)
-    );
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
 
   for (const pair of intraCategory) {
     if (ordered.length >= limit) break;
@@ -505,16 +606,18 @@ export function getPopularComparisonsForCategory(
     }
   }
 
-  // Fallback to pairs involving any tool in this set
-  for (const pair of allPairs) {
+  const relatedCategory = allPairs
+    .filter(
+      (pair) =>
+        !seen.has(pair.slug) &&
+        (slugSet.has(pair.toolA.slug) || slugSet.has(pair.toolB.slug))
+    )
+    .sort((a, b) => getPairPriorityScore(b) - getPairPriorityScore(a));
+
+  for (const pair of relatedCategory) {
     if (ordered.length >= limit) break;
-    if (
-      !seen.has(pair.slug) &&
-      (slugSet.has(pair.toolA.slug) || slugSet.has(pair.toolB.slug))
-    ) {
-      seen.add(pair.slug);
-      ordered.push(pair);
-    }
+    seen.add(pair.slug);
+    ordered.push(pair);
   }
 
   return ordered;
@@ -538,6 +641,14 @@ export function getBrowseToolsForReview(tool: Tool, limit = 12): Tool[] {
   for (const candidate of getToolsByCategory(tool.category)) {
     if (ordered.length >= limit) break;
     if (!seen.has(candidate.slug)) {
+      seen.add(candidate.slug);
+      ordered.push(candidate);
+    }
+  }
+
+  for (const candidate of getAllTools()) {
+    if (ordered.length >= limit) break;
+    if (!seen.has(candidate.slug) && HIGH_RPM_HUB_SLUGS.has(candidate.slug)) {
       seen.add(candidate.slug);
       ordered.push(candidate);
     }

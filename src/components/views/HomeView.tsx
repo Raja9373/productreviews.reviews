@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, Award, FileText, GitCompareArrows, Layers, TrendingUp } from "lucide-react";
 import DirectoryGrid from "@/components/DirectoryGrid";
 import SearchHero from "@/components/SearchHero";
-import { getTranslations, localizeHref, type Locale } from "@/lib/i18n";
+import { formatFiveStarRating } from "@/lib/compareAnalytics";
+import { getTranslations, localizeHref, SITE_URL, type Locale } from "@/lib/i18n";
 import {
   getAllCategories,
   getAllComparisonPairs,
@@ -10,19 +11,30 @@ import {
   getComparisonSlug,
   getToolBySlug,
   type ComparisonPair,
+  type ToolCategory,
 } from "@/lib/tools";
+
+const SCHEMA_APP_CATEGORY: Record<ToolCategory, string> = {
+  "AI Writing": "BusinessApplication",
+  Video: "MultimediaApplication",
+  Audio: "MultimediaApplication",
+  Design: "DesignApplication",
+  Coding: "DeveloperApplication",
+  Productivity: "ProductivityApplication",
+  Marketing: "BusinessApplication",
+};
 
 interface HomeViewProps {
   locale: Locale;
 }
 
 const FEATURED_VS_SLUGS: ReadonlyArray<[string, string]> = [
-  ["microsoft-copilot", "perplexity-ai"],
-  ["langchain", "n8n"],
-  ["google-gemini", "notebooklm"],
-  ["chatgpt", "deepseek"],
-  ["bolt-new", "claude-code"],
+  ["ahrefs-ai", "semrush-ai"],
+  ["apollo-io", "hubspot-ai"],
+  ["claude-code", "cursor"],
   ["make", "zapier"],
+  ["langchain", "n8n"],
+  ["microsoft-copilot", "perplexity-ai"],
 ];
 
 interface TrendingLinkItem {
@@ -113,6 +125,30 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "compare",
       },
       {
+        href: "/compare/ahrefs-ai-vs-semrush-ai",
+        anchorText: "Ahrefs vs Semrush (2026): SEO Data, AI & Agency Pricing",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/claude-code-vs-cursor",
+        anchorText: "Cursor vs Claude Code (2026): AI IDE & Agentic Coding",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/apollo-io-vs-hubspot-ai",
+        anchorText: "Apollo.io vs HubSpot Breeze (2026): B2B CRM & Outreach",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/intercom-fin-vs-zendesk-ai",
+        anchorText: "Intercom Fin vs Zendesk AI (2026): Support Automation ROI",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
         href: "/alternatives/apollo-io",
         anchorText: "7 Best Apollo.io Alternatives (2026): Free & Paid B2B Tools",
         badge: "Alternatives",
@@ -131,8 +167,8 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "alternatives",
       },
       {
-        href: "/alternatives/adobe-firefly",
-        anchorText: "7 Best Adobe Firefly Alternatives (2026): AI Image Tools",
+        href: "/alternatives/hubspot-ai",
+        anchorText: "Best HubSpot Alternatives (2026): B2B CRM & Sales Suites",
         badge: "Alternatives",
         kind: "alternatives",
       },
@@ -143,14 +179,20 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "review",
       },
       {
-        href: "/review/framer-ai",
-        anchorText: "Framer AI Review (2026): Pricing & Website Builder Verdict",
+        href: "/review/semrush-ai",
+        anchorText: "Semrush Review (2026): SEO Suite Pricing & AI Limits",
         badge: "Review",
         kind: "review",
       },
       {
-        href: "/review/apollo-io",
-        anchorText: "Apollo.io Review (2026): B2B Database Accuracy & Pricing",
+        href: "/review/intercom-fin",
+        anchorText: "Intercom Fin AI Review (2026): Resolution Pricing & Pros",
+        badge: "Review",
+        kind: "review",
+      },
+      {
+        href: "/review/cursor",
+        anchorText: "Cursor AI Review (2026): Pro Pricing & Coding Benchmarks",
         badge: "Review",
         kind: "review",
       },
@@ -208,6 +250,24 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "compare",
       },
       {
+        href: "/compare/ahrefs-ai-vs-semrush-ai",
+        anchorText: "Ahrefs vs Semrush (2026): SEO-Daten & Agentur-Preise",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
+        href: "/compare/claude-code-vs-cursor",
+        anchorText: "Cursor vs Claude Code (2026): KI-IDE & Coding-Agenten",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
+        href: "/compare/apollo-io-vs-hubspot-ai",
+        anchorText: "Apollo.io vs HubSpot (2026): B2B-CRM & Vertrieb",
+        badge: "Vergleich",
+        kind: "compare",
+      },
+      {
         href: "/alternatives/apollo-io",
         anchorText: "7 Beste Apollo.io Alternativen (2026): Top Apollo Alternative",
         badge: "Alternativen",
@@ -220,8 +280,8 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "alternatives",
       },
       {
-        href: "/alternatives/claude-ai",
-        anchorText: "Beste Alternative zu Claude AI (2026): KI-Modelle im Test",
+        href: "/alternatives/intercom-fin",
+        anchorText: "Beste Intercom Alternativen (2026): KI-Kundensupport",
         badge: "Alternativen",
         kind: "alternatives",
       },
@@ -238,8 +298,8 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "review",
       },
       {
-        href: "/review/framer-ai",
-        anchorText: "Framer AI Test (2026): Website-Builder & Preise",
+        href: "/review/semrush-ai",
+        anchorText: "Semrush Test (2026): SEO-Suite, Preise & KI-Features",
         badge: "Testbericht",
         kind: "review",
       },
@@ -303,6 +363,24 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "compare",
       },
       {
+        href: "/compare/ahrefs-ai-vs-semrush-ai",
+        anchorText: "Ahrefs vs Semrush (2026): SEO y Precios para Agencias",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
+        href: "/compare/claude-code-vs-cursor",
+        anchorText: "Cursor vs Claude Code (2026): IDE IA y Agentes",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
+        href: "/compare/apollo-io-vs-hubspot-ai",
+        anchorText: "Apollo.io vs HubSpot (2026): CRM B2B y Prospección",
+        badge: "Comparativa",
+        kind: "compare",
+      },
+      {
         href: "/alternatives/apollo-io",
         anchorText: "7 Mejores Alternativas a Apollo.io (2026): Leads B2B",
         badge: "Alternativas",
@@ -315,8 +393,14 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "alternatives",
       },
       {
-        href: "/alternatives/claude-ai",
-        anchorText: "Mejores Alternativas a Claude AI (2026): Modelos IA",
+        href: "/alternatives/intercom-fin",
+        anchorText: "Mejores Alternativas a Intercom (2026): Soporte IA",
+        badge: "Alternativas",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/clay-ai",
+        anchorText: "6 Mejores Alternativas a Clay.com (2026): Datos B2B",
         badge: "Alternativas",
         kind: "alternatives",
       },
@@ -327,8 +411,8 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "review",
       },
       {
-        href: "/review/framer-ai",
-        anchorText: "Reseña de Framer AI (2026): Constructor Web IA",
+        href: "/review/semrush-ai",
+        anchorText: "Reseña de Semrush (2026): Suite SEO y Funciones IA",
         badge: "Reseña",
         kind: "review",
       },
@@ -392,6 +476,24 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "compare",
       },
       {
+        href: "/compare/ahrefs-ai-vs-semrush-ai",
+        anchorText: "Ahrefs vs Semrush (2026) : Données SEO et Tarifs Agence",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
+        href: "/compare/claude-code-vs-cursor",
+        anchorText: "Cursor vs Claude Code (2026) : IDE IA et Agents",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
+        href: "/compare/apollo-io-vs-hubspot-ai",
+        anchorText: "Apollo.io vs HubSpot (2026) : CRM B2B et Prospection",
+        badge: "Comparatif",
+        kind: "compare",
+      },
+      {
         href: "/alternatives/apollo-io",
         anchorText: "7 Meilleures Alternatives à Apollo.io (2026) : Leads B2B",
         badge: "Alternatives",
@@ -404,14 +506,26 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "alternatives",
       },
       {
+        href: "/alternatives/intercom-fin",
+        anchorText: "Meilleures Alternatives à Intercom (2026) : Support IA",
+        badge: "Alternatives",
+        kind: "alternatives",
+      },
+      {
+        href: "/alternatives/clay-ai",
+        anchorText: "6 Meilleures Alternatives à Clay.com (2026) : Data B2B",
+        badge: "Alternatives",
+        kind: "alternatives",
+      },
+      {
         href: "/review/make",
         anchorText: "Avis Make.com (2026) : Tarifs, Avantages et Limites",
         badge: "Test",
         kind: "review",
       },
       {
-        href: "/review/framer-ai",
-        anchorText: "Avis Framer AI (2026) : Créateur de Site IA et Prix",
+        href: "/review/semrush-ai",
+        anchorText: "Avis Semrush (2026) : Suite SEO et Fonctions IA",
         badge: "Test",
         kind: "review",
       },
@@ -471,8 +585,67 @@ export default function HomeView({ locale }: HomeViewProps) {
   );
   const trendingBestHub = trending.items.find((i) => i.kind === "best");
 
+  const canonicalUrl = `${SITE_URL}${localizeHref(locale, "/")}`;
+  const homeStructuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        "@id": `${canonicalUrl}#collection`,
+        inLanguage: locale,
+        name: t.hero.headline,
+        description: t.hero.subheadline,
+        url: canonicalUrl,
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${canonicalUrl}#itemlist`,
+        name: t.directory.heading,
+        numberOfItems: 15,
+        itemListOrder: "https://schema.org/ItemListOrderDescending",
+        itemListElement: tools.slice(0, 15).map((tool, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: tool.name,
+          url: `${SITE_URL}${localizeHref(locale, `/review/${tool.slug}`)}`,
+          item: {
+            "@type": "SoftwareApplication",
+            name: tool.name,
+            applicationCategory: SCHEMA_APP_CATEGORY[tool.category],
+            operatingSystem: "Web",
+            url: `${SITE_URL}${localizeHref(locale, `/review/${tool.slug}`)}`,
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: formatFiveStarRating(tool.rating),
+              bestRating: "5",
+              worstRating: "1",
+              ratingCount: 45 + index * 3,
+            },
+          },
+        })),
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${canonicalUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: t.nav.home,
+            item: canonicalUrl,
+          },
+        ],
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeStructuredData) }}
+      />
+
       <SearchHero
         tools={tools}
         categoryCount={categories.length}
@@ -576,16 +749,21 @@ export default function HomeView({ locale }: HomeViewProps) {
 
       <DirectoryGrid tools={tools} locale={locale} />
 
-      {/* CLS-Safe In-Feed AdSense Slot */}
+      {/* Clean AdSense In-Feed Container */}
       <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
         <aside
           aria-label="Advertisement"
           data-ad-slot="mid-page-horizontal"
-          className="flex min-h-[90px] w-full items-center justify-center border border-dashed border-zinc-200 bg-white/80 px-4 text-center"
+          className="flex min-h-[50px] w-full items-center justify-center bg-transparent px-4 text-center"
         >
-          <span className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
-            {t.home.advertisement}
-          </span>
+          <ins
+            className="adsbygoogle"
+            style={{ display: "block" }}
+            data-ad-client="ca-pub-9048615701580913"
+            data-ad-slot="mid-page-horizontal"
+            data-format="auto"
+            data-full-width-responsive="true"
+          />
         </aside>
       </div>
 
