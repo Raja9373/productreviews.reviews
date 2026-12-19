@@ -125,24 +125,18 @@ export default function CompareDetailView({
           : `2026 Winner: ${verdict.winner.name} (${formatFiveStarRating(verdict.winner.rating)}/5 vs ${formatFiveStarRating(verdict.runnerUp.rating)}/5)`;
 
   const productSchemaNodes = [tool1, tool2].map((item) => ({
-    "@type": ["SoftwareApplication", "Product"],
-    "@id": `${canonicalUrl}#product-${item.slug}`,
+    "@type": "SoftwareApplication",
+    "@id": `${canonicalUrl}#software-${item.slug}`,
     inLanguage: locale,
     name: item.name,
     description: item.shortDescription,
     applicationCategory: SCHEMA_APP_CATEGORY[item.category],
     operatingSystem: "Web",
     url: item.websiteUrl,
-    brand: {
-      "@type": "Brand",
-      name: item.name,
-    },
     offers: {
       "@type": "Offer",
       price: String(parseMonthlyPrice(item.startingPrice)),
       priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-      url: item.websiteUrl,
     },
     aggregateRating: {
       "@type": "AggregateRating",

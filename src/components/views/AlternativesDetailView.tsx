@@ -234,7 +234,7 @@ export default function AlternativesDetailView({
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["SoftwareApplication", "Product"],
+        "@type": "SoftwareApplication",
         "@id": `${canonicalUrl}#software`,
         inLanguage: locale,
         name: tool.name,
@@ -242,16 +242,10 @@ export default function AlternativesDetailView({
         applicationCategory: SCHEMA_APP_CATEGORY[tool.category],
         operatingSystem: "Web",
         url: tool.websiteUrl,
-        brand: {
-          "@type": "Brand",
-          name: tool.name,
-        },
         offers: {
           "@type": "Offer",
           price: String(parseMonthlyPrice(tool.startingPrice)),
           priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-          url: tool.websiteUrl,
         },
         aggregateRating: {
           "@type": "AggregateRating",

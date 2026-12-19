@@ -229,7 +229,7 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": ["SoftwareApplication", "Product"],
+        "@type": "SoftwareApplication",
         "@id": `${canonicalUrl}#software`,
         inLanguage: locale,
         name: tool.name,
@@ -237,16 +237,10 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
         applicationCategory: SCHEMA_APP_CATEGORY[tool.category],
         operatingSystem: "Web",
         url: tool.websiteUrl,
-        brand: {
-          "@type": "Brand",
-          name: tool.name,
-        },
         offers: {
           "@type": "Offer",
           price: numericPrice,
           priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-          url: tool.websiteUrl,
         },
         aggregateRating: {
           "@type": "AggregateRating",
