@@ -1,3 +1,4 @@
+import { getExactSeoOverride } from "@/data/seoOverrides";
 import {
   analyzePriceDelta,
   formatFiveStarRating,
@@ -8,6 +9,7 @@ import {
   getBestCategoryLabel,
   getBestCategoryTitle,
   getTranslations,
+  localizeHref,
   type Locale,
 } from "@/lib/i18n";
 import {
@@ -384,6 +386,17 @@ export function getCompareSeo(
   locale: Locale
 ): PageSeoCopy {
   const canonicalSlug = getComparisonSlug(tool1.slug, tool2.slug);
+  const exactOverride = getExactSeoOverride(
+    localizeHref(locale, `/compare/${canonicalSlug}`)
+  );
+  if (exactOverride) {
+    return {
+      title: exactOverride.title,
+      h1: exactOverride.title,
+      description: exactOverride.description,
+    };
+  }
+
   const override = COMPARE_OVERRIDES[locale]?.[canonicalSlug];
   if (override) return override;
 
@@ -429,6 +442,17 @@ export function getAlternativesSeo(
   alternatives: Tool[],
   locale: Locale
 ): PageSeoCopy {
+  const exactOverride = getExactSeoOverride(
+    localizeHref(locale, `/alternatives/${tool.slug}`)
+  );
+  if (exactOverride) {
+    return {
+      title: exactOverride.title,
+      h1: exactOverride.title,
+      description: exactOverride.description,
+    };
+  }
+
   const override = ALTERNATIVES_OVERRIDES[locale]?.[tool.slug];
   if (override) return override;
 
@@ -473,6 +497,17 @@ export function getAlternativesSeo(
 }
 
 export function getReviewSeo(tool: Tool, locale: Locale): PageSeoCopy {
+  const exactOverride = getExactSeoOverride(
+    localizeHref(locale, `/review/${tool.slug}`)
+  );
+  if (exactOverride) {
+    return {
+      title: exactOverride.title,
+      h1: exactOverride.title,
+      description: exactOverride.description,
+    };
+  }
+
   const override = REVIEW_OVERRIDES[locale]?.[tool.slug];
   if (override) return override;
 
@@ -518,6 +553,17 @@ export function getBestCategorySeo(
   tools: Tool[],
   locale: Locale
 ): PageSeoCopy {
+  const exactOverride = getExactSeoOverride(
+    localizeHref(locale, `/best/${slug}`)
+  );
+  if (exactOverride) {
+    return {
+      title: exactOverride.title,
+      h1: exactOverride.title,
+      description: exactOverride.description,
+    };
+  }
+
   const override = BEST_CATEGORY_OVERRIDES[locale]?.[slug];
   if (override) return override;
 

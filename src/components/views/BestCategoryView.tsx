@@ -10,6 +10,8 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
+import QuickAnswerBox from "@/components/QuickAnswerBox";
+import { getExactSeoOverride } from "@/data/seoOverrides";
 import {
   formatVerifiedMonthYear,
   getBestCategoryLabel,
@@ -177,11 +179,15 @@ export default function BestCategoryView({
   const label = getBestCategoryLabel(slug, locale);
   const pageTitle = getBestCategorySeo(slug, tools, locale).h1;
   const basePath = `/best/${slug}`;
-  const canonicalUrl = `${SITE_URL}${localizeHref(locale, basePath)}`;
+  const localizedPath = localizeHref(locale, basePath);
+  const exactOverride = getExactSeoOverride(localizedPath);
+  const canonicalUrl = `${SITE_URL}${localizedPath}`;
   const verifiedDate = getLatestVerifiedDate(...tools);
   const verifiedMonthYear = formatVerifiedMonthYear(verifiedDate, locale);
   const topTool = tools[0];
   const faqs = buildCategoryFaqs(slug, label, tools, locale);
+  const activeFaqs = exactOverride?.faqs ?? faqs;
+  const activeFaqHeading = exactOverride?.faqHeading ?? t.best.faqHeading;
   const popularComparisons = getPopularComparisonsForCategory(tools, 12);
 
   const otherGuides = BEST_CATEGORY_SLUGS.filter((candidate) => candidate !== slug);
@@ -220,7 +226,7 @@ export default function BestCategoryView({
         "@type": "FAQPage",
         "@id": `${canonicalUrl}#faq`,
         inLanguage: locale,
-        mainEntity: faqs.map((faq) => ({
+        mainEntity: activeFaqs.map((faq) => ({
           "@type": "Question",
           name: faq.question,
           acceptedAnswer: {
@@ -304,6 +310,10 @@ export default function BestCategoryView({
         <h1 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
           {pageTitle}
         </h1>
+
+        {exactOverride?.quickAnswer && (
+          <QuickAnswerBox answer={exactOverride.quickAnswer} locale={locale} />
+        )}
 
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-zinc-600 sm:text-lg">
           {t.best.subtitlePrefix} {tools.length} {t.best.subtitleSuffix}
@@ -614,11 +624,11 @@ export default function BestCategoryView({
           id="best-faq-heading"
           className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
         >
-          {t.best.faqHeading}
+          {activeFaqHeading}
         </h2>
 
         <div className="mt-5 divide-y divide-zinc-200 border-b border-t border-zinc-200">
-          {faqs.map((faq, idx) => (
+          {activeFaqs.map((faq, idx) => (
             <details key={idx} className="group py-4" open={idx === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-950 marker:content-none">
                 <span>{faq.question}</span>

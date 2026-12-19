@@ -13,7 +13,9 @@ import {
   ShieldCheck,
   Star,
 } from "lucide-react";
+import QuickAnswerBox from "@/components/QuickAnswerBox";
 import QuickVerdictSnapshot from "@/components/QuickVerdictSnapshot";
+import { getExactSeoOverride } from "@/data/seoOverrides";
 import {
   buildComparisonAnalysis,
   formatFiveStarRating,
@@ -92,13 +94,19 @@ export default function CompareDetailView({
 }: CompareDetailViewProps) {
   const t = getTranslations(locale);
   const canonicalSlug = `${[tool1.slug, tool2.slug].sort().join("-vs-")}`;
-  const canonicalUrl = `${SITE_URL}${localizeHref(locale, `/compare/${canonicalSlug}`)}`;
+  const localizedPath = localizeHref(locale, `/compare/${canonicalSlug}`);
+  const canonicalUrl = `${SITE_URL}${localizedPath}`;
+  const exactOverride = getExactSeoOverride(localizedPath);
   const seo = getCompareSeo(tool1, tool2, locale);
   const verdict = getWinnerVerdict(tool1, tool2);
   const verifiedDate = getLatestVerifiedDate(tool1, tool2);
   const verifiedMonthYear = formatVerifiedMonthYear(verifiedDate, locale);
   const analysis = buildComparisonAnalysis(tool1, tool2, locale);
   const { priceDelta, featureDiff, chooseTool1, chooseTool2, faqs } = analysis;
+  const activeFaqs = exactOverride?.faqs ?? faqs;
+  const activeFaqHeading =
+    exactOverride?.faqHeading ??
+    `${tool1.name} vs ${tool2.name}: ${t.compare.faqHeading}`;
 
   const quickVerdictHeadline = verdict.isTie
     ? locale === "de"
@@ -193,7 +201,7 @@ export default function CompareDetailView({
         "@type": "FAQPage",
         "@id": `${canonicalUrl}#faq`,
         inLanguage: locale,
-        mainEntity: faqs.map((faq) => ({
+        mainEntity: activeFaqs.map((faq) => ({
           "@type": "Question",
           name: faq.question,
           acceptedAnswer: {
@@ -274,6 +282,10 @@ export default function CompareDetailView({
         <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
           {seo.h1}
         </h1>
+
+        {exactOverride?.quickAnswer && (
+          <QuickAnswerBox answer={exactOverride.quickAnswer} locale={locale} />
+        )}
 
         <QuickVerdictSnapshot
           locale={locale}
@@ -880,11 +892,11 @@ export default function CompareDetailView({
           id="compare-faq-heading"
           className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
         >
-          {tool1.name} vs {tool2.name}: {t.compare.faqHeading}
+          {activeFaqHeading}
         </h2>
 
         <div className="mt-5 divide-y divide-zinc-200 border-b border-t border-zinc-200">
-          {faqs.map((faq, idx) => (
+          {activeFaqs.map((faq, idx) => (
             <details key={idx} className="group py-4" open={idx === 0}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-950 marker:content-none">
                 <span>{faq.question}</span>

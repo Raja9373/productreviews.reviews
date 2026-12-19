@@ -12,8 +12,10 @@ import {
   Star,
 } from "lucide-react";
 import EmbedBadgeWidget from "@/components/EmbedBadgeWidget";
+import QuickAnswerBox from "@/components/QuickAnswerBox";
 import QuickVerdictSnapshot from "@/components/QuickVerdictSnapshot";
 import UserRatingWidget from "@/components/UserRatingWidget";
+import { getExactSeoOverride } from "@/data/seoOverrides";
 import {
   analyzeFreeTier,
   formatFiveStarRating,
@@ -186,12 +188,17 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
   const browseTools = getBrowseToolsForReview(tool, 12);
   const categorySlug = getCategorySlug(tool.category);
   const localizedPath = localizeHref(locale, `/review/${tool.slug}`);
+  const exactOverride = getExactSeoOverride(localizedPath);
   const canonicalUrl = `${SITE_URL}${localizedPath}`;
   const numericPrice = extractNumericPrice(tool);
   const ratingCount = getRatingCount(tool);
   const verifiedDate = getToolLastVerified(tool);
   const verifiedMonthYear = formatVerifiedMonthYear(verifiedDate, locale);
   const localizedFaqs = buildLocalizedReviewFaqs(tool, alternatives, locale);
+  const activeFaqs = exactOverride?.faqs ?? localizedFaqs;
+  const activeFaqHeading =
+    exactOverride?.faqHeading ??
+    `${tool.name} · ${t.review.faqHeadingSuffix}`;
   const reviewParagraphs = tool.fullReview
     .split("\n\n")
     .map((p) => p.trim())
@@ -269,7 +276,7 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
         "@type": "FAQPage",
         "@id": `${canonicalUrl}#faq`,
         inLanguage: locale,
-        mainEntity: localizedFaqs.map((faq) => ({
+        mainEntity: activeFaqs.map((faq) => ({
           "@type": "Question",
           name: faq.question,
           acceptedAnswer: {
@@ -365,6 +372,10 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
             <h1 className="mt-4 font-serif text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
               {seo.h1}
             </h1>
+
+            {exactOverride?.quickAnswer && (
+              <QuickAnswerBox answer={exactOverride.quickAnswer} locale={locale} />
+            )}
 
             <p className="mt-3 text-base leading-relaxed text-zinc-600 sm:text-lg">
               {locale === "en" ? tool.tagline : quickVerdictSummary}
@@ -625,11 +636,11 @@ export default function ReviewView({ tool, locale }: ReviewViewProps) {
               id="faq-heading"
               className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
             >
-              {tool.name} · {t.review.faqHeadingSuffix}
+              {activeFaqHeading}
             </h2>
 
             <div className="mt-5 divide-y divide-zinc-200 border-t border-b border-zinc-200">
-              {localizedFaqs.map((faq, idx) => (
+              {activeFaqs.map((faq, idx) => (
                 <details key={idx} className="group py-4" open={idx === 0}>
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-zinc-950 marker:content-none">
                     <span>{faq.question}</span>

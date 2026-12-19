@@ -8,7 +8,9 @@ import {
   GitCompareArrows,
   Star,
 } from "lucide-react";
+import QuickAnswerBox from "@/components/QuickAnswerBox";
 import QuickVerdictSnapshot from "@/components/QuickVerdictSnapshot";
+import { getExactSeoOverride } from "@/data/seoOverrides";
 import {
   formatFiveStarRating,
   formatLocalizedPrice,
@@ -192,11 +194,17 @@ export default function AlternativesDetailView({
 }: AlternativesDetailViewProps) {
   const t = getTranslations(locale);
   const seo = getAlternativesSeo(tool, alternatives, locale);
-  const canonicalUrl = `${SITE_URL}${localizeHref(locale, `/alternatives/${tool.slug}`)}`;
+  const localizedPath = localizeHref(locale, `/alternatives/${tool.slug}`);
+  const exactOverride = getExactSeoOverride(localizedPath);
+  const canonicalUrl = `${SITE_URL}${localizedPath}`;
   const verifiedDate = getToolLastVerified(tool);
   const highestRatedAlt =
     [...alternatives].sort((a, b) => b.rating - a.rating)[0] ?? alternatives[0];
   const faqs = buildLocalizedAlternativeFaqs(tool, alternatives, locale);
+  const activeFaqs = exactOverride?.faqs ?? faqs;
+  const activeFaqHeading =
+    exactOverride?.faqHeading ??
+    `${t.alternatives.commonQuestionsPrefix} ${tool.name}`;
 
   const snapshotTools = [tool, ...alternatives.slice(0, 2)];
   const quickVerdictHeadline = highestRatedAlt
@@ -310,7 +318,7 @@ export default function AlternativesDetailView({
         "@type": "FAQPage",
         "@id": `${canonicalUrl}#faq`,
         inLanguage: locale,
-        mainEntity: faqs.map((faq) => ({
+        mainEntity: activeFaqs.map((faq) => ({
           "@type": "Question",
           name: faq.question,
           acceptedAnswer: {
@@ -370,6 +378,9 @@ export default function AlternativesDetailView({
             <h1 className="mt-3 font-serif text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
               {seo.h1}
             </h1>
+            {exactOverride?.quickAnswer && (
+              <QuickAnswerBox answer={exactOverride.quickAnswer} locale={locale} />
+            )}
             <p className="mt-4 text-base leading-relaxed text-zinc-600">
               {locale === "en" ? (
                 <>
@@ -649,11 +660,11 @@ export default function AlternativesDetailView({
           id="alt-faq-heading"
           className="mt-1 font-serif text-2xl font-semibold tracking-tight text-zinc-950"
         >
-          {t.alternatives.commonQuestionsPrefix} {tool.name}
+          {activeFaqHeading}
         </h2>
 
         <dl className="mt-5 divide-y divide-zinc-200 border-t border-b border-zinc-200">
-          {faqs.map((faq, idx) => (
+          {activeFaqs.map((faq, idx) => (
             <div key={idx} className="py-4">
               <dt className="text-sm font-semibold text-zinc-950">
                 {faq.question}

@@ -42,6 +42,7 @@ interface TrendingLinkItem {
   anchorText: string;
   badge: string;
   kind: "compare" | "alternatives" | "review" | "best";
+  rawHref?: boolean;
 }
 
 interface TrendingCopy {
@@ -57,72 +58,67 @@ interface TrendingCopy {
 const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
   en: {
     eyebrow: "Editorial Spotlight · 2026",
-    heading: "Trending 2026 Comparisons & Reviews",
+    heading: "Trending Comparisons & Reviews (2026)",
     subtitle:
-      "Direct access to our most-read 2026 AI head-to-head matchups, B2B SaaS reviews, and alternatives guides.",
+      "Direct access to our most-read 2026 AI head-to-head matchups, B2B SaaS reviews, and international alternatives guides.",
     comparisonsLabel: "Top Head-to-Head Comparisons",
-    reviewsAltsLabel: "High-Demand Reviews & Alternatives",
+    reviewsAltsLabel: "High-Demand Reviews & Global Guides",
     bestHubLabel: "Featured 2026 Ranking Hub",
     items: [
       {
+        href: "/compare/hugging-face-vs-mistral-ai",
+        anchorText: "Hugging Face vs Mistral AI (2026): Devs & DeepSeek Hosting",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
         href: "/compare/microsoft-copilot-vs-perplexity-ai",
-        anchorText: "Perplexity AI vs Microsoft Copilot (2026): Pricing & Accuracy",
+        anchorText: "Perplexity AI vs Microsoft Copilot (2026 Verdict)",
         badge: "Compare",
         kind: "compare",
       },
       {
-        href: "/compare/langchain-vs-n8n",
-        anchorText: "LangChain vs n8n (2026): AI Agent & Workflow Automation",
-        badge: "Compare",
-        kind: "compare",
-      },
-      {
-        href: "/compare/google-gemini-vs-notebooklm",
-        anchorText: "Google Gemini vs NotebookLM (2026): Key Differences",
-        badge: "Compare",
-        kind: "compare",
-      },
-      {
-        href: "/compare/notebooklm-vs-notion-ai",
-        anchorText: "Notion AI vs NotebookLM (2026): Research & Workspace",
-        badge: "Compare",
-        kind: "compare",
-      },
-      {
-        href: "/compare/bolt-new-vs-claude-code",
-        anchorText: "Bolt.new vs Claude Code (2026): AI Coding Speed & Verdict",
-        badge: "Compare",
-        kind: "compare",
-      },
-      {
-        href: "/compare/chatgpt-vs-deepseek",
-        anchorText: "Is DeepSeek Better Than ChatGPT? (2026 Benchmarks)",
+        href: "/compare/microsoft-copilot-vs-notebooklm",
+        anchorText: "Microsoft Copilot vs NotebookLM (2026): Research vs M365",
         badge: "Compare",
         kind: "compare",
       },
       {
         href: "/compare/claude-ai-vs-perplexity-ai",
-        anchorText: "Claude vs Perplexity AI (2026): Writing & Research",
+        anchorText: "Claude vs Perplexity AI (2026): Coding & Live Search",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/notebooklm-vs-notion-ai",
+        anchorText: "Notion AI vs NotebookLM (2026): Workspace vs Notebook",
+        badge: "Compare",
+        kind: "compare",
+      },
+      {
+        href: "/compare/bolt-new-vs-claude-code",
+        anchorText: "Bolt.new vs Claude Code (2026): Browser Builder vs CLI",
         badge: "Compare",
         kind: "compare",
       },
       {
         href: "/compare/claude-ai-vs-mistral-ai",
-        anchorText: "Mistral vs Claude (2026): Speed, Coding & API Pricing",
+        anchorText: "Claude vs Mistral AI (2026): Reasoning & API Pricing",
         badge: "Compare",
         kind: "compare",
       },
       {
-        href: "/compare/hugging-face-vs-mistral-ai",
-        anchorText: "Hugging Face vs Mistral AI (2026): Models & API Verdict",
+        href: "/compare/copy-ai-vs-rytr",
+        anchorText: "Copy.ai vs Rytr (2026): Best Budget AI Writer Verdict",
         badge: "Compare",
         kind: "compare",
       },
       {
-        href: "/compare/make-vs-zapier",
-        anchorText: "Make.com vs Zapier (2026): Pricing & Automation Limits",
-        badge: "Compare",
+        href: "/es/compare/langchain-vs-n8n",
+        anchorText: "LangChain vs n8n (2026 · ES): Agentes IA y Automatización",
+        badge: "ES · Compare",
         kind: "compare",
+        rawHref: true,
       },
       {
         href: "/compare/ahrefs-ai-vs-semrush-ai",
@@ -143,22 +139,36 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "compare",
       },
       {
-        href: "/compare/intercom-fin-vs-zendesk-ai",
-        anchorText: "Intercom Fin vs Zendesk AI (2026): Support Automation ROI",
-        badge: "Compare",
-        kind: "compare",
+        href: "/review/make",
+        anchorText: "Make.com Review (2026): Pricing, AI Workflows & Zapier",
+        badge: "Review",
+        kind: "review",
       },
       {
-        href: "/alternatives/apollo-io",
-        anchorText: "7 Best Apollo.io Alternatives (2026): Free & Paid B2B Tools",
-        badge: "Alternatives",
-        kind: "alternatives",
+        href: "/review/framer-ai",
+        anchorText: "Framer AI Review (2026): Pricing, SEO Speed & Verdict",
+        badge: "Review",
+        kind: "review",
       },
       {
-        href: "/alternatives/ahrefs-ai",
-        anchorText: "7 Best Ahrefs Alternatives (2026): Free & Affordable SEO",
-        badge: "Alternatives",
+        href: "/review/codeium",
+        anchorText: "Codeium Review (2026): Free AI Coding Assistant Verdict",
+        badge: "Review",
+        kind: "review",
+      },
+      {
+        href: "/de/alternatives/apollo-io",
+        anchorText: "Beste Apollo.io Alternativen (2026 · DE): B2B Lead-Tools",
+        badge: "DE · Alts",
         kind: "alternatives",
+        rawHref: true,
+      },
+      {
+        href: "/de/alternatives/ahrefs-ai",
+        anchorText: "Beste Ahrefs Alternativen (2026 · DE): SEO- & KI-Tools",
+        badge: "DE · Alts",
+        kind: "alternatives",
+        rawHref: true,
       },
       {
         href: "/alternatives/clay-ai",
@@ -167,38 +177,14 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         kind: "alternatives",
       },
       {
-        href: "/alternatives/hubspot-ai",
-        anchorText: "Best HubSpot Alternatives (2026): B2B CRM & Sales Suites",
-        badge: "Alternatives",
-        kind: "alternatives",
-      },
-      {
-        href: "/review/make",
-        anchorText: "Make.com Review (2026): Honest Pricing, Pros & Cons",
-        badge: "Review",
-        kind: "review",
-      },
-      {
         href: "/review/semrush-ai",
         anchorText: "Semrush Review (2026): SEO Suite Pricing & AI Limits",
         badge: "Review",
         kind: "review",
       },
       {
-        href: "/review/intercom-fin",
-        anchorText: "Intercom Fin AI Review (2026): Resolution Pricing & Pros",
-        badge: "Review",
-        kind: "review",
-      },
-      {
-        href: "/review/cursor",
-        anchorText: "Cursor AI Review (2026): Pro Pricing & Coding Benchmarks",
-        badge: "Review",
-        kind: "review",
-      },
-      {
         href: "/best/productivity",
-        anchorText: "10 Best AI Productivity Tools for Work (2026 Ranked & Compared)",
+        anchorText: "Best AI Productivity Tools for Work (2026): Top 10 Ranked",
         badge: "2026 Ranking",
         kind: "best",
       },
@@ -677,7 +663,11 @@ export default function HomeView({ locale }: HomeViewProps) {
             </div>
             {trendingBestHub && (
               <Link
-                href={localizeHref(locale, trendingBestHub.href)}
+                href={
+                  trendingBestHub.rawHref
+                    ? trendingBestHub.href
+                    : localizeHref(locale, trendingBestHub.href)
+                }
                 className="inline-flex shrink-0 items-center gap-2 border border-emerald-200 bg-emerald-50/70 px-4 py-2.5 text-xs font-semibold text-emerald-900 transition-colors hover:border-emerald-700 hover:bg-emerald-100"
               >
                 <Award aria-hidden="true" className="h-4 w-4 text-emerald-700" />
@@ -697,7 +687,7 @@ export default function HomeView({ locale }: HomeViewProps) {
                 {trendingComparisons.map((item) => (
                   <Link
                     key={item.href}
-                    href={localizeHref(locale, item.href)}
+                    href={item.rawHref ? item.href : localizeHref(locale, item.href)}
                     className="group flex items-center justify-between gap-3 border border-zinc-200 bg-[#FAF9F6] px-3.5 py-3 text-xs font-medium text-zinc-900 transition-colors hover:border-blue-700 hover:bg-white hover:text-blue-700"
                   >
                     <span className="leading-snug">{item.anchorText}</span>
@@ -719,7 +709,7 @@ export default function HomeView({ locale }: HomeViewProps) {
                 {trendingReviewsAlts.map((item) => (
                   <Link
                     key={item.href}
-                    href={localizeHref(locale, item.href)}
+                    href={item.rawHref ? item.href : localizeHref(locale, item.href)}
                     className="group flex items-center justify-between gap-3 border border-zinc-200 bg-[#FAF9F6] px-3.5 py-3 text-xs font-medium text-zinc-900 transition-colors hover:border-blue-700 hover:bg-white hover:text-blue-700"
                   >
                     <div className="flex items-center gap-2.5">
