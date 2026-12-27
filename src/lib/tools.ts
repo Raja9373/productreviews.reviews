@@ -323,6 +323,7 @@ const POPULAR_CROSS_CATEGORY_PAIRS: ReadonlyArray<[string, string]> = [
   ["leonardo-ai", "midjourney"],
   ["ideogram", "midjourney"],
   ["figma-ai", "v0"],
+  ["chatgpt", "github-copilot"],
 ];
 
 /**

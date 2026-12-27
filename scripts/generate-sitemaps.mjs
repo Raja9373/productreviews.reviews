@@ -42,6 +42,7 @@ const POPULAR_CROSS_CATEGORY_PAIRS = [
   ["leonardo-ai", "midjourney"],
   ["ideogram", "midjourney"],
   ["figma-ai", "v0"],
+  ["chatgpt", "github-copilot"],
 ];
 
 function escapeXml(value) {
