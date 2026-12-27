@@ -54,6 +54,12 @@ const nextConfig: NextConfig = {
         destination: "https://productreviews.review/sitemap-index.xml",
         statusCode: 301,
       },
+      // 5. Legacy legal alias /privacy -> /privacy-policy
+      {
+        source: "/privacy",
+        destination: "/privacy-policy",
+        statusCode: 301,
+      },
     ];
   },
   async headers() {
