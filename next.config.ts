@@ -69,10 +69,6 @@ const nextConfig: NextConfig = {
             key: "Cache-Control",
             value: "public, max-age=3600, s-maxage=86400",
           },
-          {
-            key: "X-Robots-Tag",
-            value: "noindex",
-          },
         ],
       },
       {
