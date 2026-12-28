@@ -224,6 +224,13 @@ function main() {
     priority: 0.9,
   });
 
+  coreEntries.push({
+    loc: buildCanonicalUrl("en", "/calculator"),
+    lastmod: latestDate,
+    changefreq: "weekly",
+    priority: 0.9,
+  });
+
   for (const hubPath of ["/compare", "/alternatives"]) {
     for (const locale of SUPPORTED_LOCALES) {
       coreEntries.push({

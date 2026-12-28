@@ -212,12 +212,19 @@ export default function BestCategoryView({
             name: tool.name,
             description: tool.shortDescription,
             url: `${SITE_URL}${localizeHref(locale, `/review/${tool.slug}`)}`,
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: tool.rating.toFixed(1),
-              bestRating: "10",
-              worstRating: "1",
-              ratingCount: 45 + index * 3,
+            review: {
+              "@type": "Review",
+              inLanguage: locale,
+              author: {
+                "@type": "Organization",
+                name: "productreviews.review",
+              },
+              reviewRating: {
+                "@type": "Rating",
+                ratingValue: tool.rating.toFixed(1),
+                bestRating: "10",
+                worstRating: "1",
+              },
             },
           },
         })),

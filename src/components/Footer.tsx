@@ -21,6 +21,7 @@ export default function Footer() {
   const directoryLinks = [
     { label: t.nav.home, href: localizeHref(activeLocale, "/") },
     { label: t.review.browseAllToolsCta, href: "/tools" },
+    { label: "AI Cost Calculator", href: "/calculator" },
     { label: t.nav.compare, href: localizeHref(activeLocale, "/compare") },
     { label: t.nav.alternatives, href: localizeHref(activeLocale, "/alternatives") },
   ];

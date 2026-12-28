@@ -102,6 +102,11 @@ const nextConfig: NextConfig = {
         statusCode: 301,
       },
       {
+        source: "/:lang(es|de|fr)/calculator",
+        destination: "/calculator",
+        statusCode: 301,
+      },
+      {
         source: "/:lang(es|de|fr)/categories/:slug",
         destination: "/:lang/best/:slug",
         statusCode: 301,

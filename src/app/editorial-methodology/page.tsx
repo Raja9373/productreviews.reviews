@@ -54,9 +54,45 @@ const SCORING_WEIGHTS = [
   },
 ] as const;
 
+const methodologySchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${SITE_URL}/editorial-methodology#webpage`,
+      url: `${SITE_URL}/editorial-methodology`,
+      name: "How We Test & Score AI & SaaS Tools",
+      description:
+        "Weighted 10-point editorial scoring rubric, pricing verification schedule, and corrections policy for productreviews.review.",
+      publisher: {
+        "@type": "Organization",
+        name: "productreviews.review",
+        url: SITE_URL,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${SITE_URL}/editorial-methodology#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Editorial Methodology",
+          item: `${SITE_URL}/editorial-methodology`,
+        },
+      ],
+    },
+  ],
+};
+
 export default function EditorialMethodologyPage() {
   return (
     <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(methodologySchema) }}
+      />
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center gap-1.5 text-xs text-zinc-500">
           <li>
@@ -165,6 +201,24 @@ export default function EditorialMethodologyPage() {
             >
               editorial@productreviews.review
             </a>
+            .
+          </p>
+          <p className="mt-3 text-sm text-zinc-600">
+            Pricing endpoints are audited with our automated link-health checker;
+            when a vendor page cannot be verified automatically, its previous
+            verification timestamp is preserved rather than overwritten until a
+            manual editorial review completes. Explore our full{" "}
+            <Link href="/tools" className="font-medium text-blue-700 hover:underline">
+              100-tool catalog
+            </Link>
+            , compare monthly budgets with the{" "}
+            <Link href="/calculator" className="font-medium text-blue-700 hover:underline">
+              AI Stack Cost Calculator
+            </Link>
+            , or review our{" "}
+            <Link href="/affiliate-disclosure" className="font-medium text-blue-700 hover:underline">
+              Affiliate Disclosure
+            </Link>
             .
           </p>
         </section>

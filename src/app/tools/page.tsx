@@ -72,12 +72,18 @@ export default function AllToolsDirectoryPage() {
             applicationCategory: SCHEMA_APP_CATEGORY[tool.category],
             operatingSystem: "Web",
             url: `${SITE_URL}/review/${tool.slug}`,
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: formatFiveStarRating(tool.rating),
-              bestRating: "5",
-              worstRating: "1",
-              ratingCount: 42 + index,
+            review: {
+              "@type": "Review",
+              author: {
+                "@type": "Organization",
+                name: "productreviews.review",
+              },
+              reviewRating: {
+                "@type": "Rating",
+                ratingValue: formatFiveStarRating(tool.rating),
+                bestRating: "5",
+                worstRating: "1",
+              },
             },
           },
         })),

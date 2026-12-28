@@ -281,6 +281,12 @@ const TRENDING_2026_CONTENT: Record<Locale, TrendingCopy> = {
         badge: "2026 Ranking",
         kind: "best",
       },
+      {
+        href: "/calculator",
+        anchorText: "AI Stack Cost & Savings Calculator (2026): Budget 100 Tools",
+        badge: "Calculator",
+        kind: "best",
+      },
     ],
   },
   de: {

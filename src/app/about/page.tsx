@@ -21,9 +21,45 @@ export const metadata: Metadata = {
   },
 };
 
+const aboutSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${SITE_URL}/about#aboutpage`,
+      url: `${SITE_URL}/about`,
+      name: "About productreviews.review",
+      description:
+        "Independent AI tools, SaaS platforms, and digital product reviews directory covering 100 platforms across 7 categories.",
+      mainEntity: {
+        "@type": "Organization",
+        "@id": `${SITE_URL}#organization`,
+        name: "productreviews.review",
+        url: SITE_URL,
+        email: "editorial@productreviews.review",
+        publishingPrinciples: `${SITE_URL}/editorial-methodology`,
+        description:
+          "Independent software benchmarking publication evaluating AI and SaaS tools across pricing, features, UX, reliability, and documentation.",
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${SITE_URL}/about#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "About Us", item: `${SITE_URL}/about` },
+      ],
+    },
+  ],
+};
+
 export default function AboutPage() {
   return (
     <article className="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(aboutSchema) }}
+      />
       <nav aria-label="Breadcrumb" className="mb-6">
         <ol className="flex items-center gap-1.5 text-xs text-zinc-500">
           <li>
@@ -77,12 +113,13 @@ export default function AboutPage() {
             Global Editorial Team &amp; Testing Standards
           </h2>
           <p className="mt-3">
-            Our distributed research contributors evaluate platforms across five
-            core software categories: AI Writing, Video Production, Coding
-            Assistants, Productivity Workspaces, and Organic Marketing. Every
-            review tests real-world output consistency, billing edge cases, team
-            governance controls, and day-to-day workflow friction rather than
-            recycling vendor press releases.
+            Our distributed research contributors evaluate 100 platforms across
+            seven core software categories: AI Writing, Video Production, Audio
+            &amp; Voice, Design &amp; UI, Coding Assistants, Productivity
+            Workspaces, and Organic Marketing. Every review examines real-world
+            output consistency, billing edge cases, team governance controls, and
+            day-to-day workflow friction rather than recycling vendor press
+            releases.
           </p>
           <p className="mt-3">
             Because software tools evolve rapidly, we revisit pricing plans, free
@@ -122,6 +159,12 @@ export default function AboutPage() {
               className="inline-flex items-center gap-1.5 font-semibold text-zinc-800 hover:text-blue-700 hover:underline"
             >
               Contact the Editorial Desk
+            </Link>
+            <Link
+              href="/calculator"
+              className="inline-flex items-center gap-1.5 font-semibold text-zinc-800 hover:text-blue-700 hover:underline"
+            >
+              AI Stack Cost Calculator
             </Link>
           </div>
         </section>

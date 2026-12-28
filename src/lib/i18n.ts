@@ -44,6 +44,9 @@ export function localizeHref(locale: Locale, basePath: string): string {
 
 export function buildLocalizedPath(targetLocale: Locale, currentPathname: string): string {
   const basePath = stripLocaleFromPath(currentPathname);
+  if (!isLocalizableBasePath(basePath)) {
+    return localizeHref(targetLocale, "/");
+  }
   return localizeHref(targetLocale, basePath);
 }
 
