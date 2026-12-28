@@ -60,6 +60,52 @@ const nextConfig: NextConfig = {
         destination: "/privacy-policy",
         statusCode: 301,
       },
+      // 6. Localized legal/editorial routes -> canonical root English pages (single-hop 301)
+      {
+        source: "/:lang(es|de|fr)/editorial-methodology",
+        destination: "/editorial-methodology",
+        statusCode: 301,
+      },
+      {
+        source: "/:lang(es|de|fr)/about",
+        destination: "/about",
+        statusCode: 301,
+      },
+      {
+        source: "/:lang(es|de|fr)/contact",
+        destination: "/contact",
+        statusCode: 301,
+      },
+      {
+        source: "/:lang(es|de|fr)/privacy-policy",
+        destination: "/privacy-policy",
+        statusCode: 301,
+      },
+      {
+        source: "/:lang(es|de|fr)/privacy",
+        destination: "/privacy-policy",
+        statusCode: 301,
+      },
+      {
+        source: "/:lang(es|de|fr)/terms",
+        destination: "/terms",
+        statusCode: 301,
+      },
+      {
+        source: "/:lang(es|de|fr)/affiliate-disclosure",
+        destination: "/affiliate-disclosure",
+        statusCode: 301,
+      },
+      {
+        source: "/:lang(es|de|fr)/tools",
+        destination: "/tools",
+        statusCode: 301,
+      },
+      {
+        source: "/:lang(es|de|fr)/categories/:slug",
+        destination: "/:lang/best/:slug",
+        statusCode: 301,
+      },
     ];
   },
   async headers() {
